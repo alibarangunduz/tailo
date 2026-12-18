@@ -1,0 +1,4 @@
+# Fast checks on what is being committed: lint (with autofix) and the Vitest
+# tests related to the staged source files, then a full typecheck.
+npx lint-staged
+npm run typecheck

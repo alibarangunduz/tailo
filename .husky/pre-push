@@ -1,0 +1,2 @@
+# The full unit and integration suite with coverage thresholds, as CI runs it.
+npm run test:coverage
