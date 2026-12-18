@@ -43,7 +43,10 @@ describe('GET /api/master-cv', () => {
     expect(await res.json()).toEqual([{ id: 'cv1', name: 'Main' }]);
     const args = prisma.masterCV.findMany.mock.calls[0][0];
     expect(args.where).toEqual({ userId: USER });
-    expect(args.select.content).toBeUndefined();
+    // An explicit allowlist: an empty select would return every column,
+    // including the full CV text, to the picker.
+    expect(args.select).toEqual({ id: true, name: true, createdAt: true, updatedAt: true });
+    expect(args.orderBy).toEqual({ updatedAt: 'desc' });
   });
 });
 
@@ -96,6 +99,28 @@ describe('PUT /api/master-cv', () => {
     expect(prisma.masterCV.findUnique).not.toHaveBeenCalled();
   });
 
+  it('updates the content alone and leaves the name untouched', async () => {
+    prisma.masterCV.updateMany.mockResolvedValue({ count: 1 });
+    prisma.masterCV.findUnique.mockResolvedValue({ id: 'cv1' });
+    await collection.PUT(json('PUT', { id: 'cv1', content: 'New CV text' }));
+    expect(prisma.masterCV.updateMany.mock.calls[0][0].data).toEqual({ content: 'New CV text' });
+    expect(prisma.masterCV.findUnique).toHaveBeenCalledWith({ where: { id: 'cv1' } });
+  });
+
+  it('validates a new name and content before writing', async () => {
+    const badName = await collection.PUT(json('PUT', { id: 'cv1', name: 42 }));
+    expect(badName.status).toBe(400);
+    const tooLongName = await collection.PUT(
+      json('PUT', { id: 'cv1', name: 'x'.repeat(LIMITS.shortFieldChars + 1) }),
+    );
+    expect(tooLongName.status).toBe(413);
+    const tooLongContent = await collection.PUT(
+      json('PUT', { id: 'cv1', content: 'a b '.repeat(LIMITS.cvChars) }),
+    );
+    expect(tooLongContent.status).toBe(413);
+    expect(prisma.masterCV.updateMany).not.toHaveBeenCalled();
+  });
+
   it('requires an id', async () => {
     expect((await collection.PUT(json('PUT', { name: 'x' }))).status).toBe(400);
   });
@@ -126,6 +151,7 @@ describe('DELETE /api/master-cv/[id]', () => {
     expect(prisma.masterCV.findFirst.mock.calls[0][0].where).toEqual({ id: 'cv1', userId: USER });
     expect(prisma.$transaction).toHaveBeenCalledOnce();
     expect(prisma.tailoredCV.deleteMany).toHaveBeenCalledWith({ where: { masterCVId: 'cv1' } });
+    expect(prisma.masterCV.delete).toHaveBeenCalledWith({ where: { id: 'cv1' } });
   });
 
   it('answers 404 and deletes nothing for another user’s CV', async () => {
@@ -142,7 +168,11 @@ describe('GET /api/history', () => {
     prisma.tailoredCV.findMany.mockResolvedValue([]);
     const res = await history.GET();
     expect(res.status).toBe(200);
-    expect(prisma.tailoredCV.findMany.mock.calls[0][0].where).toEqual({ userId: USER });
+    expect(prisma.tailoredCV.findMany).toHaveBeenCalledWith({
+      where: { userId: USER },
+      orderBy: { createdAt: 'desc' },
+      include: { masterCV: { select: { name: true } } },
+    });
   });
 });
 
