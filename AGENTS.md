@@ -117,6 +117,51 @@ protection rules (see Security) apply to every change.
 - Changing a prompt or the PDF layout: run `npm test` (offline graders and
   one-page check), then the paid `npm run eval:tailor` before shipping.
 
+### Feature workflow (every change)
+
+1. Read the existing tests for the area first (`tests/`, `e2e/`).
+2. Write or extend tests with the change: unit or integration in Vitest, and a
+   Playwright spec when a user-visible flow changes.
+3. Run it for real: `npm run dev` and check the flow in a browser, then
+   `npm run test:e2e`. Green unit tests alone are not "done".
+
+### Test layers and commands
+
+| Layer | Where | Command |
+| --- | --- | --- |
+| Unit, integration, component, offline eval | `tests/` | `npm test`, `npm run test:coverage` |
+| End to end | `e2e/` | `npm run e2e:db` once, then `npm run test:e2e` |
+| Mutation | `stryker.config.mjs` | `npm run test:mutation` |
+| Everything CI's `check` job runs | | `npm run check` |
+
+- **Coverage** thresholds (`vitest.config.mts`) gate `src/lib` and
+  `src/app/api`. Pages and components are covered by the e2e suite.
+- **End to end** runs a production build on port 3100 against a throwaway
+  Postgres (`compose.e2e.yml`, port 54329) and a fake Anthropic API
+  (`e2e/mock-anthropic.ts`, via `ANTHROPIC_BASE_URL`). Sign-in seeds a `User`
+  and `Session` row and sets the `authjs.session-token` cookie
+  (`e2e/fixtures.ts`), so there is no test-only code in the app. Each test
+  creates its own users. `e2e/env.ts` refuses any non-local database: global
+  setup resets it. `E2E_SKIP_BUILD=1` reuses an existing build.
+- **Mutation** testing (Stryker) mutates `src/lib` and `src/app/api` and fails
+  below a 75% score. Locally it is incremental; read surviving mutants in
+  `reports/mutation/index.html`. A surviving mutant in a `where` clause or an
+  ownership check is a test gap to close before merging.
+- A new data route also gets an isolation case in `e2e/isolation.spec.ts`.
+
+### Git hooks and CI
+
+- Husky hooks (installed by `npm install`): `pre-commit` runs lint-staged
+  (ESLint with autofix, `vitest related` on staged `src` files) and the
+  typecheck; `commit-msg` runs commitlint (Conventional Commits); `pre-push`
+  runs `npm run test:coverage`. Do not bypass them with `--no-verify`.
+- CI (`.github/workflows/ci.yml`) jobs: `check` (lint, typecheck, coverage;
+  required by branch protection), `e2e`, `mutation`, `commitlint` (PRs), and
+  `audit` (`npm audit` on production dependencies, high and above). Mutation
+  and audit also run weekly on `main`. Dependabot opens dependency PRs weekly.
+- Lint runs with `--max-warnings=0`. Prefix a deliberately unused binding with
+  `_`.
+
 ## File Conventions
 
 - Components in `src/components/` with kebab-case filenames.
