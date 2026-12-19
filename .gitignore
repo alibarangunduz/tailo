@@ -49,3 +49,10 @@ next-env.d.ts
 # eval fixtures and run output (contain personal CV data)
 /evals/tailor/fixtures/
 /.claude/hillclimb/
+
+# test output (coverage, Playwright, Stryker)
+/test-results/
+/playwright-report/
+/blob-report/
+/reports/
+/.stryker-tmp/

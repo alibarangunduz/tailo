@@ -4,24 +4,156 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Weekly full mutation run and dependency audit against main, Monday 06:00 UTC.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
+  # Required by branch protection: keep the job id `check`.
   check:
+    name: check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # No dependency install scripts: a compromised package cannot run code
+      # here. Nothing in CI needs them (Prisma is generated explicitly below).
+      - run: npm ci --ignore-scripts
       # Local only: generates the Prisma client types, never touches a database.
-      - run: npx prisma generate
+      - run: npm run db:generate
       # Route types (RouteContext) that a dev server or build would normally emit.
-      - run: npx next typegen
+      - run: npm run typegen
       - run: npm run lint
       - run: npm run typecheck
-      # Unit, integration and offline eval tests. Auth, Prisma and the
-      # Anthropic models are mocked, so no secrets are needed here. The paid
-      # eval (npm run eval:tailor) stays a manual step.
-      - run: npm test
+      # Unit, integration and offline eval tests with coverage thresholds.
+      # Auth, Prisma and the Anthropic models are mocked, so no secrets are
+      # needed. The paid eval (npm run eval:tailor) stays a manual step.
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
+  commitlint:
+    name: commitlint
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: >
+          npm run commitlint --
+          --from ${{ github.event.pull_request.base.sha }}
+          --to ${{ github.event.pull_request.head.sha }}
+          --verbose
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Throwaway database: the same image as compose.e2e.yml. The app under
+      # test never sees Neon, Google or the real Anthropic API.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tailo
+          POSTGRES_PASSWORD: tailo
+          POSTGRES_DB: tailo_e2e
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U tailo -d tailo_e2e"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # Same values as e2e/env.ts, which the server under test receives.
+      DATABASE_URL: postgresql://tailo:tailo@localhost:54329/tailo_e2e
+      ANTHROPIC_API_KEY: e2e-fake-key
+      ANTHROPIC_BASE_URL: http://127.0.0.1:4010/v1
+      AUTH_SECRET: e2e-only-secret-not-used-anywhere-else
+      AUTH_GOOGLE_ID: e2e-google-id
+      AUTH_GOOGLE_SECRET: e2e-google-secret
+      AUTH_TRUST_HOST: "true"
+      E2E_SKIP_BUILD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run db:generate
+      # The production build doubles as the "does it build" check.
+      - run: npm run build
+      # The locally installed Playwright version, never one fetched by npx.
+      - run: npm run e2e:browsers
+      - run: npm run test:e2e
+      # Always kept, so a test that passed only on retry (flaky) can be
+      # diagnosed from its trace.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  mutation:
+    name: mutation
+    # Fast enough (well under a minute) for every PR; also weekly on main.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run db:generate
+      - run: npm run typegen
+      # Fails when the mutation score drops below the break threshold in
+      # stryker.config.mjs.
+      - run: npm run test:mutation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          retention-days: 14
+
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Production dependencies only; fails on high or critical advisories.
+      - run: npm audit --omit=dev --audit-level=high

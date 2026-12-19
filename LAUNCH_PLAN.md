@@ -641,8 +641,9 @@ Rule: every saving is measured with the eval against quality before it ships.
   on state-changing routes
 - [ ] **Upload safety:** parse PDFs with a time and page limit so a malicious PDF
   cannot hang a function; reject encrypted PDFs with a clear message
-- [ ] **Dependencies:** Dependabot (or Renovate), `npm audit` in CI, GitHub
-  secret scanning and push protection on
+- [x] **Dependencies:** Dependabot and `npm audit` in CI (fails on high or
+  critical production advisories); production advisories cleared in 0.3.1
+- [ ] **Secret scanning:** turn on GitHub secret scanning and push protection
 - [ ] **Secrets:** rotate before launch; least-privilege API keys; no secrets in
   client bundles (CI check that `NEXT_PUBLIC_` holds nothing secret)
 - [ ] **Bot protection** (Cloudflare Turnstile) on sign-in and upload
@@ -683,12 +684,22 @@ Rule: every saving is measured with the eval against quality before it ships.
 
 ## 15. Testing and quality gates
 
-Current state: 156 tests (unit, integration, component, offline eval) run in CI
-on every PR; branch protection requires them.
+Current state: every PR runs lint (zero warnings), typecheck, 136 Vitest tests
+(unit, integration, component, offline eval) with coverage thresholds on
+`src/lib` and `src/app/api`, 14 Playwright end-to-end tests against a production
+build, Stryker mutation testing (score 81%, CI fails below 75%), commitlint and
+a production dependency audit. Git hooks run lint, related tests and typecheck
+on commit, Conventional Commits on the message, and the coverage suite on push.
+Branch protection requires `check`.
 
-- [ ] **End-to-end tests** (Playwright) on staging for the paid flow: sign in,
-  upload a PDF, confirm text, paste a job, tailor, fill the gap, edit, export,
-  buy credits in test mode, delete the account
+- [x] **End-to-end harness** (Playwright): production build, throwaway Postgres,
+  fake Anthropic API, sessions seeded in the database (no test-only app code).
+  Covers sign-in redirects and 401s, paste and tailor, history, one-page PDF
+  export with extractable text, settings, and cross-user isolation
+- [ ] **End-to-end tests** for the rest of the paid flow, on staging too: upload
+  a PDF, fill the gap, edit, buy credits in test mode, delete the account
+- [ ] Make `e2e`, `mutation`, `commitlint` and `audit` required checks in branch
+  protection once they have been green on `main`
 - [ ] Tests for every new piece in this plan: credit race (parallel requests),
   idempotency, refund on failure, webhook replay, injection samples, deletion
   leaves nothing behind

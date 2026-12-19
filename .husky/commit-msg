@@ -1,0 +1,2 @@
+# Conventional Commits (type(scope): summary), see AGENTS.md.
+npx --no -- commitlint --edit "$1"

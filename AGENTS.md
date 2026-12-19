@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 # CV Tailor — Project Guide
@@ -100,6 +104,68 @@ protection rules (see Security) apply to every change.
 - Tailwind CSS only — no CSS modules or styled-components.
 - Do not use double dashes ("--") in comments or strings; use commas or colons.
 
+## Agent Workflow
+
+Based on "How I work with AI agents" (alibarangunduz.com/writing).
+
+### Verification loop (every change)
+
+1. Read the existing tests for the area first (`tests/`, `e2e/`). Weak tests?
+   Fix them first.
+2. Write the change with its tests: Vitest for logic, a Playwright spec when a
+   user-visible flow changes.
+3. Run `npm run check` and `npm run test:e2e`.
+4. Check it for real: `npm run dev`, use the flow in a browser, read the real
+   response. Never trigger a paid model call or write to Neon to do so.
+5. Fix and run again. No task is done without a green run.
+
+### Test integrity
+
+- A green run counts only if no test was weakened. Deleting a test, `.skip`,
+  a looser assertion or an updated snapshot is always flagged to the user.
+- A bug starts with a failing test: it fails before the fix, passes after.
+- Stop rule: the same test still failing after 3 attempts, or 5 rounds without
+  progress, means stop and report `blocked`.
+
+### Agent loops vs user approves
+
+- Agent loops on its own: implementation from an agreed plan, tests,
+  test-covered refactors, commit message and PR title and body.
+- User approves: what to build, architecture, auth and security, Prisma
+  schema or `db push`, public API changes, pushes, anything sent to an
+  external service, and the merge.
+- Rule of thumb: if tests can prove it is right, loop. If it decides what to
+  build or is hard to undo, ask.
+
+### Sessions and context
+
+- One task, one session. A long task leaves a short summary so a new session
+  can continue.
+- For an epic or multi-session feature, keep context in the repo:
+  `docs/context/<epic>/` with `intent.md`, `decisions.md` (one to three lines
+  each), `spec.md`, `tasks.md` (each task fits one session). Skip it for
+  anything that fits in one session; delete stale files.
+- Before a PR, review the diff in a fresh session against the spec: try to
+  break the change, then write a short risk summary.
+- After a push, give the user a ready PR title (Conventional Commits) and
+  body. The user opens the PR.
+
+### Reporting
+
+Report once, at the end, in this shape. Decisions first; link details, do
+not repeat them. `Not verified` is never left out.
+
+```
+Status:       done | blocked | needs your decision
+Changed:      three lines at most
+Verified:     tests run, results
+Not verified: what and why
+Assumed:      choices made alone
+Needs you:    options + recommendation
+Risks:        only real ones
+Details:      link to PR, commit or file
+```
+
 ## Testing
 
 - Vitest (`vitest.config.mts`): `npm test` must stay green before a commit;
@@ -116,6 +182,43 @@ protection rules (see Security) apply to every change.
   data; the real eval fixtures stay git-ignored.
 - Changing a prompt or the PDF layout: run `npm test` (offline graders and
   one-page check), then the paid `npm run eval:tailor` before shipping.
+
+### Test layers and commands
+
+| Layer | Where | Command |
+| --- | --- | --- |
+| Unit, integration, component, offline eval | `tests/` | `npm test`, `npm run test:coverage` |
+| End to end | `e2e/` | `npm run e2e:db` once, then `npm run test:e2e` |
+| Mutation | `stryker.config.mjs` | `npm run test:mutation` |
+| Everything CI's `check` job runs | | `npm run check` |
+
+- **Coverage** thresholds (`vitest.config.mts`) gate `src/lib` and
+  `src/app/api`. Pages and components are covered by the e2e suite.
+- **End to end** runs a production build on port 3100 against a throwaway
+  Postgres (`compose.e2e.yml`, port 54329) and a fake Anthropic API
+  (`e2e/mock-anthropic.ts`, via `ANTHROPIC_BASE_URL`). Sign-in seeds a `User`
+  and `Session` row and sets the `authjs.session-token` cookie
+  (`e2e/fixtures.ts`), so there is no test-only code in the app. Each test
+  creates its own users. `e2e/env.ts` refuses any non-local database: global
+  setup resets it. `E2E_SKIP_BUILD=1` reuses an existing build.
+- **Mutation** testing (Stryker) mutates `src/lib` and `src/app/api` and fails
+  below a 75% score. Locally it is incremental; read surviving mutants in
+  `reports/mutation/index.html`. A surviving mutant in a `where` clause or an
+  ownership check is a test gap to close before merging.
+- A new data route also gets an isolation case in `e2e/isolation.spec.ts`.
+
+### Git hooks and CI
+
+- Husky hooks (installed by `npm install`): `pre-commit` runs lint-staged
+  (ESLint with autofix, `vitest related` on staged `src` files) and the
+  typecheck; `commit-msg` runs commitlint (Conventional Commits); `pre-push`
+  runs `npm run test:coverage`. Do not bypass them with `--no-verify`.
+- CI (`.github/workflows/ci.yml`) jobs: `check` (lint, typecheck, coverage;
+  required by branch protection), `e2e`, `mutation`, `commitlint` (PRs), and
+  `audit` (`npm audit` on production dependencies, high and above). Mutation
+  and audit also run weekly on `main`. Dependabot opens dependency PRs weekly.
+- Lint runs with `--max-warnings=0`. Prefix a deliberately unused binding with
+  `_`.
 
 ## File Conventions
 
@@ -184,3 +287,11 @@ protection rules (see Security) apply to every change.
 - Next 16: the `middleware` file convention is renamed to `proxy` (see
   `node_modules/next/dist/docs`). Read the bundled docs before using framework
   conventions — they differ from older Next.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

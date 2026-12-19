@@ -4,6 +4,38 @@ All notable changes to Tailo. Versions follow [SemVer](https://semver.org/) and
 commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/);
 see "Commit messages and versioning" in AGENTS.md.
 
+## [0.3.1] - 2026-12-19
+
+### Fixed
+
+- Upgraded dependencies to clear every production `npm audit` advisory (14,
+  four of them critical): `next` and `eslint-config-next` 16.5.3, `next-auth`
+  5.0.0-beta.32, `@auth/prisma-adapter` 2.11.3, `ai` 6.0.351,
+  `@ai-sdk/anthropic` 3.0.148, `@ai-sdk/react` 3.0.354, `zod` 4.6.7, plus
+  transitive fixes. All stay within their current major versions.
+- `src/lib/tailor.ts`: the provider options map is typed to the one field it
+  sets (`effort`), which the upgraded AI SDK types require. The request still
+  sends `effort: medium` (verified on the wire in the e2e suite).
+
+### Added
+
+- Playwright end-to-end suite (`npm run test:e2e`) against a production build,
+  a throwaway Postgres and a fake Anthropic API: sign-in redirects and 401s,
+  tailoring, history, one-page PDF export with extractable text, settings and
+  cross-user isolation.
+- Coverage thresholds on `src/lib` and `src/app/api`, Stryker mutation testing
+  (`npm run test:mutation`), and tighter integration tests that close gaps the
+  mutation run found (CV list column allowlist, delete target, history order,
+  partial CV updates, non-string `masterCVId`).
+- Git hooks (Husky): lint-staged, related tests and typecheck on commit,
+  commitlint on the message, the coverage suite on push.
+- CI jobs for e2e, mutation, commitlint and a production dependency audit;
+  Dependabot for npm and GitHub Actions.
+
+### Changed
+
+- `npm run lint` fails on warnings.
+
 ## [0.3.0] - 2026-10-19
 
 ### Removed

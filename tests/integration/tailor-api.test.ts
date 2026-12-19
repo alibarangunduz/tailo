@@ -96,10 +96,20 @@ describe('POST /api/tailor', () => {
     expect(anthropic).not.toHaveBeenCalled();
   });
 
+  it('rejects a non-string master CV id, so no Prisma operator reaches the query', async () => {
+    for (const masterCVId of [{ not: '' }, 123, ['cv1']]) {
+      const res = await post(body({ masterCVId }));
+      expect(res.status).toBe(400);
+    }
+    expect(prisma.masterCV.findFirst).not.toHaveBeenCalled();
+    expect(anthropic).not.toHaveBeenCalled();
+  });
+
   it('answers 404 for another user’s master CV, before calling the model', async () => {
     prisma.masterCV.findFirst.mockResolvedValue(null);
     const res = await post(body({ masterCVId: 'theirs' }));
     expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: 'Not found' });
     expect(anthropic).not.toHaveBeenCalled();
   });
 

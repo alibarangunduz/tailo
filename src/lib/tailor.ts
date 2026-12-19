@@ -18,7 +18,12 @@ const MAX_OUTPUT_TOKENS = 16_000;
 
 // Per-model provider options. Medium effort keeps thinking proportionate for a
 // structured rewrite task; models without an entry run on provider defaults.
-const PROVIDER_OPTIONS: Record<string, AnthropicLanguageModelOptions> = {
+// Only `effort` is used. Picking it keeps the value JSON-typed: the full
+// options type has fields that do not fit the SDK's providerOptions shape.
+const PROVIDER_OPTIONS: Record<
+  string,
+  Pick<AnthropicLanguageModelOptions, "effort">
+> = {
   "claude-sonnet-5-5": { effort: "medium" },
 };
 
