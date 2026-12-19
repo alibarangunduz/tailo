@@ -225,6 +225,9 @@ Details:      link to PR, commit or file
   `.git-blame-ignore-revs`.
 - SonarQube Cloud (`sonar-project.properties`) scans in the `check` job with
   Vitest coverage, once the `SONAR_TOKEN` secret is set.
+  Locally: `npm run sonar` (coverage, then a scan uploaded to SonarQube Cloud;
+  reads `SONAR_TOKEN` from `.env.local`). In VS Code, SonarQube for IDE runs in
+  connected mode (`.vscode/settings.json`) on open files.
 
 ## File Conventions
 

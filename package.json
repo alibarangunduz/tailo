@@ -20,7 +20,8 @@
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage",
     "prepare": "husky",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "sonar": "npm run test:coverage && node --env-file-if-exists=.env.local node_modules/@sonar/scan/bin/sonar-scanner.js"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.148",
@@ -42,6 +43,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@playwright/test": "^1.66.1",
+    "@sonar/scan": "5.1.0",
     "@stryker-mutator/core": "^10.2.0",
     "@stryker-mutator/vitest-runner": "^10.2.0",
     "@tailwindcss/postcss": "^4",
