@@ -34,7 +34,9 @@ describe('CvEditor', () => {
     setup();
     expect(screen.getByDisplayValue('Northwind Payments GmbH')).toBeTruthy();
     expect(screen.getByDisplayValue('March 2022 – Present')).toBeTruthy();
-    expect(screen.getByDisplayValue('Built a TypeScript SDK used by 30 merchant integrations.')).toBeTruthy();
+    expect(
+      screen.getByDisplayValue('Built a TypeScript SDK used by 30 merchant integrations.'),
+    ).toBeTruthy();
   });
 
   it('edits the summary', () => {

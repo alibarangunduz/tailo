@@ -23,7 +23,8 @@ export async function POST(req: Request) {
   const nameCheck = validateShortField(name, 'CV name');
   if (!nameCheck.ok) return Response.json({ error: nameCheck.error }, { status: nameCheck.status });
   const contentCheck = validateCvText(content);
-  if (!contentCheck.ok) return Response.json({ error: contentCheck.error }, { status: contentCheck.status });
+  if (!contentCheck.ok)
+    return Response.json({ error: contentCheck.error }, { status: contentCheck.status });
 
   const cv = await prisma.masterCV.create({ data: { name, content, userId } });
   return Response.json(cv, { status: 201 });
@@ -38,11 +39,13 @@ export async function PUT(req: Request) {
   // Guardrails: validate any provided field before updating.
   if (name !== undefined) {
     const nameCheck = validateShortField(name, 'CV name');
-    if (!nameCheck.ok) return Response.json({ error: nameCheck.error }, { status: nameCheck.status });
+    if (!nameCheck.ok)
+      return Response.json({ error: nameCheck.error }, { status: nameCheck.status });
   }
   if (content !== undefined) {
     const contentCheck = validateCvText(content);
-    if (!contentCheck.ok) return Response.json({ error: contentCheck.error }, { status: contentCheck.status });
+    if (!contentCheck.ok)
+      return Response.json({ error: contentCheck.error }, { status: contentCheck.status });
   }
 
   // Scope the update to the owner: updateMany only touches rows matching both id

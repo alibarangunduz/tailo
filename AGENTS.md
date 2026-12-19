@@ -115,8 +115,9 @@ Based on "How I work with AI agents" (alibarangunduz.com/writing).
 2. Write the change with its tests: Vitest for logic, a Playwright spec when a
    user-visible flow changes.
 3. Run `npm run check` and `npm run test:e2e`.
-4. Check it for real: `npm run dev`, use the flow in a browser, read the real
-   response. Never trigger a paid model call or write to Neon to do so.
+4. Check it for real in a browser on the safe stack: `npm run e2e:serve`
+   (local DB, fake Anthropic API, seeded test user). Plain `npm run dev` loads
+   `.env.local` and writes to Neon: read only there, never save or tailor.
 5. Fix and run again. No task is done without a green run.
 
 ### Test integrity
@@ -147,8 +148,26 @@ Based on "How I work with AI agents" (alibarangunduz.com/writing).
   anything that fits in one session; delete stale files.
 - Before a PR, review the diff in a fresh session against the spec: try to
   break the change, then write a short risk summary.
-- After a push, give the user a ready PR title (Conventional Commits) and
-  body. The user opens the PR.
+- After a push the user approved, create the PR with `gh pr create`: a
+  Conventional Commits title and a body with Summary, What changed,
+  Verified, Not verified, Needs you and Risks. Never put security findings,
+  secrets or personal data in a PR. The user merges.
+
+### Agent team (`.claude/agents/`, `.claude/skills/`)
+
+| Agent | Role | Writes code |
+| --- | --- | --- |
+| `implementer` | one agreed task, with its tests, until `npm run check` is green | yes |
+| `test-writer` | Vitest and Playwright tests, kills surviving mutants | tests only |
+| `reviewer` | fresh eyes on spec + diff, tries to break it | no |
+| `security-reviewer` | auth and `userId` scoping, guardrails, PII, secrets, GDPR | no |
+
+- `/feature`: intent, plan (user approves), implement, test, review, verify,
+  report. The user approves pushes and merges.
+- `/pre-pr`: `reviewer` and `security-reviewer` in parallel on the diff; the
+  calling agent confirms each finding before reporting it.
+- Agents load when a session starts. Headless:
+  `claude -p --agent reviewer "Review git diff main...HEAD"`.
 
 ### Reporting
 
@@ -219,6 +238,16 @@ Details:      link to PR, commit or file
   and audit also run weekly on `main`. Dependabot opens dependency PRs weekly.
 - Lint runs with `--max-warnings=0`. Prefix a deliberately unused binding with
   `_`.
+- Prettier (`.prettierrc.json`) formats code; `npm run format` writes,
+  `npm run format:check` runs in CI and `npm run check`. Markdown is
+  hand-wrapped and not formatted. Bulk reformat commits go in
+  `.git-blame-ignore-revs`.
+- SonarQube Cloud (`sonar-project.properties`) scans in the `check` job with
+  Vitest coverage, once the `SONAR_TOKEN` secret is set.
+  Locally: `npm run sonar` (coverage, then a scan uploaded to SonarQube Cloud;
+  reads only `SONAR_TOKEN`, from the git-ignored `.env.sonar`, so the scanner
+  never sees the app secrets in `.env.local`). In VS Code, SonarQube for IDE runs in
+  connected mode (`.vscode/settings.json`) on open files.
 
 ## File Conventions
 

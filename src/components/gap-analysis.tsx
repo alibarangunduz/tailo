@@ -51,8 +51,8 @@ export function GapAnalysis({ gaps, strengths, onRegenerate, isRegenerating }: G
           <h3 className="mb-1 text-sm font-semibold text-gray-300">Gap Analysis</h3>
           {onRegenerate && fillableGaps.length > 0 && (
             <p className="mb-3 text-xs text-gray-500">
-              Already have one of these but left it off your master CV? Add the real detail
-              below and regenerate. Tailo only uses what you actually provide.
+              Already have one of these but left it off your master CV? Add the real detail below
+              and regenerate. Tailo only uses what you actually provide.
             </p>
           )}
           <div className="space-y-2">
@@ -62,7 +62,9 @@ export function GapAnalysis({ gaps, strengths, onRegenerate, isRegenerating }: G
                 <div key={i} className="rounded-lg border border-white/10 bg-white/5 p-3">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-medium text-white">{g.requirement}</p>
-                    <span className={`shrink-0 rounded border px-2 py-0.5 text-xs ${statusStyles[g.status]}`}>
+                    <span
+                      className={`shrink-0 rounded border px-2 py-0.5 text-xs ${statusStyles[g.status]}`}
+                    >
                       {g.status}
                     </span>
                   </div>

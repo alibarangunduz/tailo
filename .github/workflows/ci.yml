@@ -6,7 +6,7 @@ on:
   pull_request:
   schedule:
     # Weekly full mutation run and dependency audit against main, Monday 06:00 UTC.
-    - cron: "0 6 * * 1"
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -22,8 +22,18 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Only "true" or "false": the token itself reaches the scan step alone,
+      # never npm ci, the tests or anything else in this job.
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history, so SonarQube can tell new code from old.
+          fetch-depth: 0
+          # The third-party scanner runs in this job: keep GITHUB_TOKEN out
+          # of .git/config.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -41,6 +51,14 @@ jobs:
       # Auth, Prisma and the Anthropic models are mocked, so no secrets are
       # needed. The paid eval (npm run eval:tailor) stays a manual step.
       - run: npm run test:coverage
+      - run: npm run format:check
+      # SonarQube Cloud: code smells, bugs, security hotspots, duplication and
+      # coverage (from coverage/lcov.info above). Skipped until the
+      # SONAR_TOKEN repository secret exists. Pinned to the v9.0.0 commit.
+      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        if: env.HAS_SONAR_TOKEN == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -96,8 +114,8 @@ jobs:
       AUTH_SECRET: e2e-only-secret-not-used-anywhere-else
       AUTH_GOOGLE_ID: e2e-google-id
       AUTH_GOOGLE_SECRET: e2e-google-secret
-      AUTH_TRUST_HOST: "true"
-      E2E_SKIP_BUILD: "1"
+      AUTH_TRUST_HOST: 'true'
+      E2E_SKIP_BUILD: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

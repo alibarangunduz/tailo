@@ -6,9 +6,28 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     commit-message:
-      prefix: "fix(deps)"
-      prefix-development: "build(deps-dev)"
+      prefix: 'fix(deps)'
+      prefix-development: 'build(deps-dev)'
+    # Major versions break APIs (Prisma 7, TypeScript 7, pdfkit 6): they are
+    # planned as their own /feature tasks, not merged from a bot PR. This only
+    # limits version updates. Security fixes come from Dependabot security
+    # updates (a repo setting) and the weekly npm audit job, which fails on
+    # high or critical advisories.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
+      # Packages that only work at matching versions move together.
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+      prisma:
+        patterns: ['prisma', '@prisma/client']
+      next:
+        patterns: ['next', 'eslint-config-next']
+      ai-sdk:
+        patterns: ['ai', '@ai-sdk/*']
+      react-pdf:
+        patterns: ['@react-pdf/*']
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
@@ -17,4 +36,9 @@ updates:
     schedule:
       interval: monthly
     commit-message:
-      prefix: "ci"
+      prefix: 'ci'
+    # Majors are kept for actions: they are small, CI proves them, and a
+    # human merges the one grouped PR.
+    groups:
+      actions:
+        patterns: ['*']

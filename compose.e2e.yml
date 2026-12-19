@@ -8,12 +8,12 @@ services:
       POSTGRES_PASSWORD: tailo
       POSTGRES_DB: tailo_e2e
     ports:
-      - "54329:5432"
+      - '54329:5432'
     # Data lives in memory only: every container start is a clean database.
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tailo -d tailo_e2e"]
+      test: ['CMD-SHELL', 'pg_isready -U tailo -d tailo_e2e']
       interval: 2s
       timeout: 3s
       retries: 20

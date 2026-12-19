@@ -8,8 +8,7 @@ export const MOCK_ANTHROPIC_PORT = 4010;
 export const BASE_URL = `http://localhost:${E2E_PORT}`;
 
 export const E2E_DATABASE_URL =
-  process.env.E2E_DATABASE_URL ??
-  'postgresql://tailo:tailo@localhost:54329/tailo_e2e';
+  process.env.E2E_DATABASE_URL ?? 'postgresql://tailo:tailo@localhost:54329/tailo_e2e';
 
 export const serverEnv: Record<string, string> = {
   DATABASE_URL: E2E_DATABASE_URL,

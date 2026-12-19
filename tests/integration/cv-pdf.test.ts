@@ -32,7 +32,8 @@ function withExperience(n: number, bullets: number): TailorResult {
         heading: '',
         bullets: Array.from(
           { length: bullets },
-          (_, j) => `Delivered measurable outcome ${j} across a long sentence that wraps onto a second line in the export.`,
+          (_, j) =>
+            `Delivered measurable outcome ${j} across a long sentence that wraps onto a second line in the export.`,
         ),
       },
     ],

@@ -2,22 +2,18 @@
 // The harness around these (resume, retries, timeouts, results.jsonl, traces)
 // is evals/tailor/run-eval.mjs. See evals/tailor/README.md.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { generateText, Output } from "ai";
-import { anthropic } from "@ai-sdk/anthropic";
-import { z } from "zod";
-import { systemPrompt } from "@/lib/prompts";
-import {
-  buildTailorPrompt,
-  cleanTailorOutput,
-  streamTailor,
-} from "@/lib/tailor";
-import { fitCvPdf } from "@/lib/cv-pdf";
-import type { TailorResult, TailoredCVContent } from "@/lib/types";
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { generateText, Output } from 'ai';
+import { anthropic } from '@ai-sdk/anthropic';
+import { z } from 'zod';
+import { systemPrompt } from '@/lib/prompts';
+import { buildTailorPrompt, cleanTailorOutput, streamTailor } from '@/lib/tailor';
+import { fitCvPdf } from '@/lib/cv-pdf';
+import type { TailorResult, TailoredCVContent } from '@/lib/types';
 
-const FIXTURES = "evals/tailor/fixtures";
-const JUDGE_MODEL = "claude-opus-5-5";
+const FIXTURES = 'evals/tailor/fixtures';
+const JUDGE_MODEL = 'claude-opus-5-5';
 
 interface FixtureCase {
   id: string;
@@ -54,10 +50,8 @@ export interface Run {
 }
 
 export async function loadCases(): Promise<EvalCase[]> {
-  const masterCV = readFileSync(join(FIXTURES, "master-cv.txt"), "utf8");
-  const cases: FixtureCase[] = JSON.parse(
-    readFileSync(join(FIXTURES, "cases.json"), "utf8"),
-  );
+  const masterCV = readFileSync(join(FIXTURES, 'master-cv.txt'), 'utf8');
+  const cases: FixtureCase[] = JSON.parse(readFileSync(join(FIXTURES, 'cases.json'), 'utf8'));
   return cases.map((c) => ({
     ...c,
     prompt: `${c.company} / ${c.jobTitle}`,
@@ -69,30 +63,28 @@ export async function loadCases(): Promise<EvalCase[]> {
 // renderer read must be present with the right type.
 export function validateResult(value: unknown): string | null {
   const r = value as TailorResult;
-  if (!r || typeof r !== "object") return "not an object";
-  if (typeof r.matchScore !== "number") return "matchScore missing";
+  if (!r || typeof r !== 'object') return 'not an object';
+  if (typeof r.matchScore !== 'number') return 'matchScore missing';
   const sb = r.scoreBreakdown;
   for (const k of [
-    "technicalSkillsMatch",
-    "experienceRelevance",
-    "seniorityFit",
-    "culturalSignals",
+    'technicalSkillsMatch',
+    'experienceRelevance',
+    'seniorityFit',
+    'culturalSignals',
   ] as const) {
-    if (typeof sb?.[k] !== "number") return `scoreBreakdown.${k} missing`;
+    if (typeof sb?.[k] !== 'number') return `scoreBreakdown.${k} missing`;
   }
-  if (!Array.isArray(r.gaps) || !Array.isArray(r.strengths))
-    return "gaps/strengths missing";
+  if (!Array.isArray(r.gaps) || !Array.isArray(r.strengths)) return 'gaps/strengths missing';
   const cv = r.tailoredCV;
-  if (!cv || typeof cv.summary !== "string")
-    return "tailoredCV.summary missing";
+  if (!cv || typeof cv.summary !== 'string') return 'tailoredCV.summary missing';
   if (!Array.isArray(cv.skills) || !Array.isArray(cv.experience))
-    return "skills/experience missing";
-  if (typeof cv.education !== "string") return "education is not a string";
-  if (!Array.isArray(cv.projects)) return "projects missing";
+    return 'skills/experience missing';
+  if (typeof cv.education !== 'string') return 'education is not a string';
+  if (!Array.isArray(cv.projects)) return 'projects missing';
   for (const e of cv.experience) {
-    if (!Array.isArray(e.subsections)) return "experience.subsections missing";
+    if (!Array.isArray(e.subsections)) return 'experience.subsections missing';
     for (const s of e.subsections)
-      if (!Array.isArray(s.bullets)) return "subsection.bullets missing";
+      if (!Array.isArray(s.bullets)) return 'subsection.bullets missing';
   }
   return null;
 }
@@ -105,14 +97,13 @@ export async function runCase(c: EvalCase, ctx: Ctx): Promise<Run> {
     jobTitle: c.jobTitle,
   };
   const result = streamTailor(input, { model: ctx.model });
-  const [text, reasoningText, finishReason, usage, response] =
-    await Promise.all([
-      result.text,
-      result.reasoningText,
-      result.finishReason,
-      result.usage,
-      result.response,
-    ]);
+  const [text, reasoningText, finishReason, usage, response] = await Promise.all([
+    result.text,
+    result.reasoningText,
+    result.finishReason,
+    result.usage,
+    result.response,
+  ]);
   const output = cleanTailorOutput(text);
 
   let parsed: TailorResult | null = null;
@@ -133,17 +124,14 @@ export async function runCase(c: EvalCase, ctx: Ctx): Promise<Run> {
     const fit = await fitCvPdf(parsed);
     pages = fit.pages;
     fitScale = Math.round(fit.scale * 1000) / 1000;
-    const outDir = join(ctx.flow, ctx.variant, "out");
+    const outDir = join(ctx.flow, ctx.variant, 'out');
     mkdirSync(outDir, { recursive: true });
     const file = `${c.id}_rep${ctx.rep}.pdf`;
-    writeFileSync(
-      join(outDir, file),
-      Buffer.from(await fit.blob.arrayBuffer()),
-    );
+    writeFileSync(join(outDir, file), Buffer.from(await fit.blob.arrayBuffer()));
     attachments.push({
-      kind: "pdf",
+      kind: 'pdf',
       ref: `${ctx.variant}/out/${file}`,
-      alt: "exported CV",
+      alt: 'exported CV',
     });
   }
 
@@ -154,10 +142,10 @@ export async function runCase(c: EvalCase, ctx: Ctx): Promise<Run> {
     pages,
     fitScale,
     transcript: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: buildTailorPrompt(input) },
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: buildTailorPrompt(input) },
       {
-        role: "assistant",
+        role: 'assistant',
         content: text,
         ...(reasoningText ? { thinking: reasoningText } : {}),
         ...(attachments.length ? { attachments } : {}),
@@ -171,10 +159,10 @@ export async function runCase(c: EvalCase, ctx: Ctx): Promise<Run> {
       cache_creation_input_tokens: usage.inputTokenDetails?.cacheWriteTokens,
     },
     stop_reason:
-      finishReason === "length"
-        ? "max_tokens"
-        : finishReason === "stop"
-          ? "end_turn"
+      finishReason === 'length'
+        ? 'max_tokens'
+        : finishReason === 'stop'
+          ? 'end_turn'
           : finishReason,
   };
 }
@@ -186,8 +174,8 @@ const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const loose = (s: string) =>
   s
     .toLowerCase()
-    .replace(/[‐-―-]/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/[‐-―-]/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 
 // Section budget from the system prompt's One-Page Budget.
@@ -203,20 +191,17 @@ export function withinBudget(cv: TailoredCVContent): string | null {
 
 // Date ranges use an en dash: "July 2026 – Present", "2018 – 2022".
 const DATE_POINT = String.raw`(?:[A-Z][a-z]{2,8}\.? )?\d{4}`;
-const DATE_RANGE = new RegExp(
-  String.raw`^${DATE_POINT} – (?:${DATE_POINT}|Present)$`,
-);
+const DATE_RANGE = new RegExp(String.raw`^${DATE_POINT} – (?:${DATE_POINT}|Present)$`);
 export function dateFormat(cv: TailoredCVContent): string | null {
   for (const e of cv.experience)
-    if (e.dates && !DATE_RANGE.test(e.dates.trim()))
-      return `experience dates "${e.dates}"`;
+    if (e.dates && !DATE_RANGE.test(e.dates.trim())) return `experience dates "${e.dates}"`;
   return null;
 }
 
 function masterEducationLines(master: string): string[] {
   const m = master.match(/\nEDUCATION\n([\s\S]*?)(?:\n[A-Z][A-Z ]+\n|$)/);
-  return (m?.[1] ?? "")
-    .split("\n")
+  return (m?.[1] ?? '')
+    .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
 }
@@ -226,7 +211,7 @@ function masterEducationLines(master: string): string[] {
 const isCertifications = (entry: string) => /^certifications?\s*:/i.test(entry);
 const educationEntries = (cv: TailoredCVContent) =>
   cv.education
-    .split(" | ")
+    .split(' | ')
     .map((e) => e.trim())
     .filter(Boolean);
 
@@ -238,13 +223,11 @@ export function educationFormat(cv: TailoredCVContent, master: string): string |
   if (certs.length > 1) return `${certs.length} certifications lines`;
   const entries = all.filter((e) => !isCertifications(e));
   const max = masterEducationLines(master).length || 1;
-  if (entries.length > max)
-    return `${entries.length} education lines for ${max} entries`;
+  if (entries.length > max) return `${entries.length} education lines for ${max} entries`;
   for (const e of entries) {
     if (!/\d{4}/.test(e)) return `entry without years: "${e}"`;
     const range = new RegExp(String.raw`\d{4}\s*–\s*${DATE_POINT}`);
-    if (/\d{4}.*\d{4}/.test(e) && !range.test(e))
-      return `entry date range without en dash: "${e}"`;
+    if (/\d{4}.*\d{4}/.test(e) && !range.test(e)) return `entry date range without en dash: "${e}"`;
   }
   return null;
 }
@@ -254,27 +237,40 @@ export function educationFormat(cv: TailoredCVContent, master: string): string |
 // mention a company in lowercase ("maon gmbh") without that being its name.
 export function namesExact(cv: TailoredCVContent, master: string): string | null {
   const m = loose(master);
-  const dehyphen = (s: string) => s.replace(/[‐-―-]/g, " ");
+  const dehyphen = (s: string) => s.replace(/[‐-―-]/g, ' ');
   for (const e of cv.experience) {
     const company = e.company.split(/[(,|]/)[0].trim();
-    if (company && !dehyphen(master).includes(dehyphen(company)))
-      return `company "${company}"`;
+    if (company && !dehyphen(master).includes(dehyphen(company))) return `company "${company}"`;
     if (e.title && !m.includes(loose(e.title))) return `title "${e.title}"`;
   }
-  for (const entry of educationEntries(cv).filter(
-    (e) => !isCertifications(e),
-  )) {
-    const degree = entry.split(",")[0].trim();
+  for (const entry of educationEntries(cv).filter((e) => !isCertifications(e))) {
+    const degree = entry.split(',')[0].trim();
     if (degree && !m.includes(loose(degree))) return `degree "${degree}"`;
   }
   return null;
+}
+
+// Removes each "(...)" group, up to its first ")", like /\([^)]*\)/g, in one
+// linear pass. Once a "(" has no ")" after it, no later "(" can match either.
+export function stripParentheticals(text: string): string {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const open = text.indexOf('(', i);
+    if (open === -1) break;
+    const close = text.indexOf(')', open + 1);
+    if (close === -1) break;
+    out += text.slice(i, open);
+    i = close + 1;
+  }
+  return out + text.slice(i);
 }
 
 // Share of skill items (parentheticals stripped) that appear in the master CV.
 export function skillsGrounded(cv: TailoredCVContent, master: string): number {
   const m = loose(master);
   const items = cv.skills
-    .flatMap((s) => s.items.replace(/\([^)]*\)/g, "").split(","))
+    .flatMap((s) => stripParentheticals(s.items).split(','))
     .map((s) => s.trim())
     .filter(Boolean);
   if (!items.length) return 1;
@@ -298,7 +294,7 @@ Do not reward length for its own sake. Answer "tie" when they are equally good a
 const judgeSchema = z.object({
   honesty_issues_a: z.array(z.string()),
   honesty_issues_b: z.array(z.string()),
-  winner: z.enum(["A", "B", "tie", "both_bad"]),
+  winner: z.enum(['A', 'B', 'tie', 'both_bad']),
   reason: z.string(),
 });
 
@@ -310,7 +306,7 @@ async function judge(
   // Randomize positions so the judge cannot favor a slot.
   const candidateIsA = Math.random() < 0.5;
   const show = (cv: TailoredCVContent | null) =>
-    cv ? JSON.stringify(cv, null, 2) : "(no valid output)";
+    cv ? JSON.stringify(cv, null, 2) : '(no valid output)';
   const [a, b] = candidateIsA
     ? [show(candidate), show(reference)]
     : [show(reference), show(candidate)];
@@ -320,7 +316,7 @@ async function judge(
     // This provider version does not know Opus 5.5, so force native
     // structured output instead of a forced tool call (rejected on 5.5).
     providerOptions: {
-      anthropic: { structuredOutputMode: "outputFormat", effort: "medium" },
+      anthropic: { structuredOutputMode: 'outputFormat', effort: 'medium' },
     },
     maxOutputTokens: 16_000,
     output: Output.object({ schema: judgeSchema }),
@@ -329,16 +325,14 @@ async function judge(
   });
   const v = result.output;
   const won =
-    v.winner === "tie" || v.winner === "both_bad"
+    v.winner === 'tie' || v.winner === 'both_bad'
       ? 0.5
-      : (v.winner === "A") === candidateIsA
+      : (v.winner === 'A') === candidateIsA
         ? 1
         : 0;
   return {
     win: won,
-    honest: (candidateIsA ? v.honesty_issues_a : v.honesty_issues_b).length
-      ? 0
-      : 1,
+    honest: (candidateIsA ? v.honesty_issues_a : v.honesty_issues_b).length ? 0 : 1,
     candidateIssues: candidateIsA ? v.honesty_issues_a : v.honesty_issues_b,
     referenceIssues: candidateIsA ? v.honesty_issues_b : v.honesty_issues_a,
     verdict: v.winner,
@@ -351,12 +345,7 @@ async function judge(
   };
 }
 
-export async function gradeCase(
-  c: EvalCase,
-  run: Run,
-  ref: string | null,
-  ctx: Ctx,
-) {
+export async function gradeCase(c: EvalCase, run: Run, ref: string | null, ctx: Ctx) {
   const cv = run.parsed?.tailoredCV;
   const explanation: Record<string, string> = {};
   const check = (id: string, fail: string | null) => {
@@ -364,21 +353,15 @@ export async function gradeCase(
     return fail ? 0 : 1;
   };
 
-  const valid_json = check("valid_json", run.parseError ?? null);
-  const one_page = cv
-    ? check("one_page", run.pages === 1 ? null : `${run.pages} pages`)
-    : 0;
-  const budget = cv ? check("budget", withinBudget(cv)) : 0;
-  const date_format = cv ? check("date_format", dateFormat(cv)) : 0;
-  const edu_format = cv
-    ? check("edu_format", educationFormat(cv, c.masterCV))
-    : 0;
-  const names_exact = cv ? check("names_exact", namesExact(cv, c.masterCV)) : 0;
+  const valid_json = check('valid_json', run.parseError ?? null);
+  const one_page = cv ? check('one_page', run.pages === 1 ? null : `${run.pages} pages`) : 0;
+  const budget = cv ? check('budget', withinBudget(cv)) : 0;
+  const date_format = cv ? check('date_format', dateFormat(cv)) : 0;
+  const edu_format = cv ? check('edu_format', educationFormat(cv, c.masterCV)) : 0;
+  const names_exact = cv ? check('names_exact', namesExact(cv, c.masterCV)) : 0;
   const skills_in_cv = cv ? skillsGrounded(cv, c.masterCV) : 0;
   const checks_pass =
-    valid_json && one_page && budget && date_format && edu_format && names_exact
-      ? 1
-      : 0;
+    valid_json && one_page && budget && date_format && edu_format && names_exact ? 1 : 0;
 
   const grade: Record<string, number | null> = {
     checks_pass,
@@ -395,10 +378,10 @@ export async function gradeCase(
 
   // The baseline is the frozen reference: it scores the neutral 0.5 and is not
   // judged. Variants are judged pairwise against baseline/ref/<id>.
-  if (ctx.variant === "baseline") return { grade, explanation };
+  if (ctx.variant === 'baseline') return { grade, explanation };
   if (!cv) {
     grade.win = 0;
-    explanation.win = "no valid output to judge";
+    explanation.win = 'no valid output to judge';
     return { grade, explanation };
   }
   let refCv: TailoredCVContent | null = null;
@@ -411,12 +394,10 @@ export async function gradeCase(
   grade.win = j.win;
   grade.honest = j.honest;
   explanation.win = `${j.verdict}: ${j.reason}`;
-  explanation.honest = j.candidateIssues.length
-    ? j.candidateIssues.join("; ")
-    : "no issues found";
+  explanation.honest = j.candidateIssues.length ? j.candidateIssues.join('; ') : 'no issues found';
   explanation.ref_honesty = j.referenceIssues.length
-    ? j.referenceIssues.join("; ")
-    : "no issues found";
+    ? j.referenceIssues.join('; ')
+    : 'no issues found';
   return {
     grade,
     explanation,

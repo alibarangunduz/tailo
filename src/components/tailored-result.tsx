@@ -25,7 +25,12 @@ interface TailoredResultProps {
   isRegenerating?: boolean;
 }
 
-export function TailoredResult({ result, company, onRegenerate, isRegenerating }: TailoredResultProps) {
+export function TailoredResult({
+  result,
+  company,
+  onRegenerate,
+  isRegenerating,
+}: TailoredResultProps) {
   const [copied, setCopied] = useState(false);
   const [showStrategy, setShowStrategy] = useState(false);
   const [pdfState, setPdfState] = useState<'idle' | 'working' | 'error'>('idle');
@@ -68,10 +73,7 @@ export function TailoredResult({ result, company, onRegenerate, isRegenerating }
     'EXPERIENCE',
     ...cv.experience.flatMap((e) => [
       `${e.title} | ${e.company} | ${e.location} | ${e.dates}`,
-      ...e.subsections.flatMap((sub) => [
-        sub.heading,
-        ...sub.bullets.map((b) => `  - ${b}`),
-      ]),
+      ...e.subsections.flatMap((sub) => [sub.heading, ...sub.bullets.map((b) => `  - ${b}`)]),
     ]),
     '',
     'EDUCATION',
@@ -181,7 +183,9 @@ export function TailoredResult({ result, company, onRegenerate, isRegenerating }
 
             {cv.skills.length > 0 && (
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Skills</h3>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Skills
+                </h3>
                 <div className="space-y-1">
                   {cv.skills.map((s, i) => (
                     <p key={i}>
@@ -194,7 +198,9 @@ export function TailoredResult({ result, company, onRegenerate, isRegenerating }
 
             {cv.experience.length > 0 && (
               <div>
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Experience</h3>
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Experience
+                </h3>
                 <div className="space-y-4">
                   {cv.experience.map((e, i) => (
                     <div key={i}>
@@ -212,7 +218,9 @@ export function TailoredResult({ result, company, onRegenerate, isRegenerating }
                           )}
                           <ul className="space-y-1 pl-4">
                             {sub.bullets.map((b, k) => (
-                              <li key={k} className="list-disc text-gray-300">{b}</li>
+                              <li key={k} className="list-disc text-gray-300">
+                                {b}
+                              </li>
                             ))}
                           </ul>
                         </div>
@@ -225,7 +233,9 @@ export function TailoredResult({ result, company, onRegenerate, isRegenerating }
 
             {cv.education && (
               <div>
-                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">Education</h3>
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Education
+                </h3>
                 <p>{cv.education}</p>
               </div>
             )}

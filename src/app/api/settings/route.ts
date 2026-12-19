@@ -40,8 +40,11 @@ export async function PUT(req: Request) {
   }
   // Guardrails: every header field is a short free-text value; cap each.
   for (const [value, label] of [
-    [name, 'Name'], [email, 'Email'], [phone, 'Phone'],
-    [linkedin, 'LinkedIn'], [website, 'Website'],
+    [name, 'Name'],
+    [email, 'Email'],
+    [phone, 'Phone'],
+    [linkedin, 'LinkedIn'],
+    [website, 'Website'],
   ] as const) {
     if (value === undefined || value === '') continue; // phone/linkedin/website optional
     const r = validateShortField(value, label);

@@ -57,10 +57,7 @@ export default async function HistoryPage() {
         ) : (
           <div className="space-y-3">
             {history.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-xl border border-white/10 bg-white/5 p-5"
-              >
+              <div key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="font-semibold text-white">
@@ -80,8 +77,8 @@ export default async function HistoryPage() {
                       item.matchScore >= 75
                         ? 'bg-green-500/20 text-green-300'
                         : item.matchScore >= 50
-                        ? 'bg-yellow-500/20 text-yellow-300'
-                        : 'bg-red-500/20 text-red-300'
+                          ? 'bg-yellow-500/20 text-yellow-300'
+                          : 'bg-red-500/20 text-red-300'
                     }`}
                   >
                     {item.matchScore}
