@@ -18,7 +18,11 @@
     "e2e:db:down": "docker compose -f compose.e2e.yml down",
     "test:mutation": "stryker run",
     "check": "npm run lint && npm run typecheck && npm run test:coverage",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:generate": "prisma generate",
+    "typegen": "next typegen",
+    "e2e:browsers": "playwright install --with-deps chromium",
+    "commitlint": "commitlint"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.148",
