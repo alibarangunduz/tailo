@@ -34,7 +34,10 @@ describe('GET /api/settings', () => {
 
   it('seeds a new row from the caller’s own account name and email only', async () => {
     prisma.settings.findUnique.mockResolvedValue(null);
-    prisma.user.findUnique.mockResolvedValue({ name: 'Jordan Example', email: 'jordan@example.com' });
+    prisma.user.findUnique.mockResolvedValue({
+      name: 'Jordan Example',
+      email: 'jordan@example.com',
+    });
     const res = await GET();
     expect(res.status).toBe(200);
     expect(prisma.user.findUnique.mock.calls[0][0].where).toEqual({ id: USER });

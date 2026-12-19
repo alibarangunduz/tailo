@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { UserNav } from "@/components/user-nav";
+import Link from 'next/link';
+import { UserNav } from '@/components/user-nav';
 
 export default function Home() {
   return (
@@ -9,12 +9,10 @@ export default function Home() {
         <UserNav />
       </div>
       <div className="max-w-lg text-center">
-        <h1 className="text-4xl font-bold tracking-tight text-white">
-          CV Tailor
-        </h1>
+        <h1 className="text-4xl font-bold tracking-tight text-white">CV Tailor</h1>
         <p className="mt-4 text-lg text-gray-400">
-          Paste your master CV and a job description. Get a tailored version in
-          seconds — honest, reframed, and optimized for the role.
+          Paste your master CV and a job description. Get a tailored version in seconds — honest,
+          reframed, and optimized for the role.
         </p>
         <div className="mt-8 flex items-center justify-center gap-4">
           <Link
@@ -31,10 +29,7 @@ export default function Home() {
           </Link>
         </div>
         <div className="mt-6">
-          <Link
-            href="/settings"
-            className="text-sm text-gray-500 transition hover:text-gray-300"
-          >
+          <Link href="/settings" className="text-sm text-gray-500 transition hover:text-gray-300">
             Settings
           </Link>
         </div>

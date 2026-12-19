@@ -97,7 +97,9 @@ describe('validateTailorInput', () => {
   it('caps the length of one supplemental detail', () => {
     const r = validateTailorInput({
       ...validTailor,
-      supplementalDetails: [{ requirement: 'r', note: 'word '.repeat(LIMITS.supplementalNoteChars) }],
+      supplementalDetails: [
+        { requirement: 'r', note: 'word '.repeat(LIMITS.supplementalNoteChars) },
+      ],
     });
     expect(r.ok).toBe(false);
   });
@@ -143,8 +145,8 @@ describe('validateUpload', () => {
   });
 
   it('returns 413 for an oversized PDF', () => {
-    expect(
-      validateUpload(file('cv.pdf', 'application/pdf', LIMITS.uploadBytes + 1)),
-    ).toMatchObject({ ok: false, status: 413 });
+    expect(validateUpload(file('cv.pdf', 'application/pdf', LIMITS.uploadBytes + 1))).toMatchObject(
+      { ok: false, status: 413 },
+    );
   });
 });

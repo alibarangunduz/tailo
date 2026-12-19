@@ -28,7 +28,11 @@ export interface RateLimitResult {
 
 // Records a hit for (bucket, key) and reports whether it is within the limit.
 // Call once per request, after authentication, keyed by user id.
-export function checkRateLimit(bucket: string, key: string, config: RateLimitConfig): RateLimitResult {
+export function checkRateLimit(
+  bucket: string,
+  key: string,
+  config: RateLimitConfig,
+): RateLimitResult {
   const now = Date.now();
   let windows = buckets.get(bucket);
   if (!windows) {

@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useCompletion } from "@ai-sdk/react";
-import { CVUpload } from "@/components/cv-upload";
-import { JobDescriptionInput } from "@/components/job-description-input";
-import { TailoredResult } from "@/components/tailored-result";
-import { Logo } from "@/components/logo";
-import { UserNav } from "@/components/user-nav";
-import { MasterCVSummary, SupplementalDetail, TailorResult } from "@/lib/types";
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useCompletion } from '@ai-sdk/react';
+import { CVUpload } from '@/components/cv-upload';
+import { JobDescriptionInput } from '@/components/job-description-input';
+import { TailoredResult } from '@/components/tailored-result';
+import { Logo } from '@/components/logo';
+import { UserNav } from '@/components/user-nav';
+import { MasterCVSummary, SupplementalDetail, TailorResult } from '@/lib/types';
 
 export default function TailorPage() {
-  const [masterCV, setMasterCV] = useState("");
+  const [masterCV, setMasterCV] = useState('');
   const [masterCVId, setMasterCVId] = useState<string | null>(null);
-  const [company, setCompany] = useState("");
-  const [jobTitle, setJobTitle] = useState("");
-  const [jobDescription, setJobDescription] = useState("");
+  const [company, setCompany] = useState('');
+  const [jobTitle, setJobTitle] = useState('');
+  const [jobDescription, setJobDescription] = useState('');
   const [result, setResult] = useState<TailorResult | null>(null);
   const [parseError, setParseError] = useState(false);
-  const [cvName, setCvName] = useState("My CV");
+  const [cvName, setCvName] = useState('My CV');
   const [cvLoaded, setCvLoaded] = useState(false);
   // The CV text as last saved, so unsaved edits can be detected. Tailoring
   // only runs on a saved CV.
@@ -32,15 +32,15 @@ export default function TailorPage() {
   const pendingDetailsRef = useRef<SupplementalDetail[]>([]);
 
   const { complete, isLoading, completion } = useCompletion({
-    api: "/api/tailor",
-    streamProtocol: "text",
+    api: '/api/tailor',
+    streamProtocol: 'text',
     onError: () => setParseError(true),
     onFinish: (_prompt, completion) => {
       try {
         const cleaned = completion
-          .replace(/^```json\s*/i, "")
-          .replace(/^```\s*/i, "")
-          .replace(/```\s*$/i, "")
+          .replace(/^```json\s*/i, '')
+          .replace(/^```\s*/i, '')
+          .replace(/```\s*$/i, '')
           .trim();
         const parsed = JSON.parse(cleaned);
         setResult(parsed);
@@ -77,7 +77,7 @@ export default function TailorPage() {
   // Fetch the list of saved CVs for the picker.
   const refreshCVList = async (): Promise<MasterCVSummary[]> => {
     try {
-      const res = await fetch("/api/master-cv");
+      const res = await fetch('/api/master-cv');
       const cvs = await res.json();
       if (Array.isArray(cvs)) {
         setSavedCVs(cvs);
@@ -92,7 +92,7 @@ export default function TailorPage() {
   // On load, fetch saved CVs and auto-select the most recent one so it does
   // not need re-uploading.
   useEffect(() => {
-    fetch("/api/master-cv")
+    fetch('/api/master-cv')
       .then((res) => res.json())
       .then((cvs: MasterCVSummary[]) => {
         if (!Array.isArray(cvs) || cvs.length === 0) return;
@@ -105,21 +105,16 @@ export default function TailorPage() {
   }, []);
 
   // Saves the CV and returns its id, or null when the save was rejected.
-  const handleSaveCV = async (
-    name: string,
-    content: string,
-  ): Promise<string | null> => {
+  const handleSaveCV = async (name: string, content: string): Promise<string | null> => {
     setSaveError(null);
-    const res = await fetch("/api/master-cv", {
-      method: masterCVId ? "PUT" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        masterCVId ? { id: masterCVId, name, content } : { name, content },
-      ),
+    const res = await fetch('/api/master-cv', {
+      method: masterCVId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(masterCVId ? { id: masterCVId, name, content } : { name, content }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.id) {
-      setSaveError(data.error ?? "Could not save your master CV.");
+      setSaveError(data.error ?? 'Could not save your master CV.');
       return null;
     }
     setMasterCVId(data.id);
@@ -142,8 +137,8 @@ export default function TailorPage() {
 
   // Clear the form to start a fresh CV from scratch.
   const handleNewCV = () => {
-    setMasterCV("");
-    setCvName("My CV");
+    setMasterCV('');
+    setCvName('My CV');
     setMasterCVId(null);
     setSavedContent(null);
     setCvLoaded(false);
@@ -152,7 +147,7 @@ export default function TailorPage() {
   // Delete a saved CV, then fall back to the most recent remaining one
   // (or a blank form if none are left).
   const handleDeleteCV = async (id: string) => {
-    await fetch(`/api/master-cv/${id}`, { method: "DELETE" });
+    await fetch(`/api/master-cv/${id}`, { method: 'DELETE' });
     const cvs = await refreshCVList();
     if (cvs.length > 0) {
       loadCV(cvs[0].id);
@@ -168,7 +163,7 @@ export default function TailorPage() {
     setParseError(false);
     setSavableDetails([]);
     pendingDetailsRef.current = [];
-    complete("", {
+    complete('', {
       body: { masterCVId: id, jobDescription, company, jobTitle },
     });
   };
@@ -182,7 +177,7 @@ export default function TailorPage() {
     setParseError(false);
     setSavableDetails([]);
     pendingDetailsRef.current = details;
-    complete("", {
+    complete('', {
       body: {
         masterCVId: id,
         jobDescription,
@@ -197,29 +192,20 @@ export default function TailorPage() {
   // lost on the next tailoring run.
   const handleSaveDetailsToMaster = async () => {
     if (savableDetails.length === 0) return;
-    const addition = savableDetails
-      .map((d) => `- ${d.requirement}: ${d.note}`)
-      .join("\n");
+    const addition = savableDetails.map((d) => `- ${d.requirement}: ${d.note}`).join('\n');
     const updated = `${masterCV.trimEnd()}\n\nAdditional Experience\n${addition}\n`;
     setMasterCV(updated);
     await handleSaveCV(cvName, updated);
     setSavableDetails([]);
   };
 
-  const canTailor =
-    masterCV.trim() &&
-    company.trim() &&
-    jobTitle.trim() &&
-    jobDescription.trim();
+  const canTailor = masterCV.trim() && company.trim() && jobTitle.trim() && jobDescription.trim();
 
   return (
     <div className="min-h-screen bg-gray-950 px-4 py-8">
       <div className="mx-auto max-w-7xl">
         <nav className="mb-8 flex items-center justify-between border-b border-white/10 pb-4">
-          <Link
-            href="/"
-            className="flex items-center gap-2 transition hover:opacity-80"
-          >
+          <Link href="/" className="flex items-center gap-2 transition hover:opacity-80">
             <Logo className="h-7 w-7" />
             <span className="text-lg font-semibold text-white">Tailo</span>
           </Link>
@@ -249,8 +235,7 @@ export default function TailorPage() {
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-white">Tailor CV</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Paste your master CV and the target job description. Tailo will do
-            the rest.
+            Paste your master CV and the target job description. Tailo will do the rest.
           </p>
         </div>
 
@@ -258,13 +243,9 @@ export default function TailorPage() {
           <div className="space-y-6">
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-gray-400">
-                  Master CV
-                </h2>
+                <h2 className="text-sm font-semibold text-gray-400">Master CV</h2>
                 {cvLoaded && (
-                  <span className="text-xs text-green-400">
-                    Using your saved master CV
-                  </span>
+                  <span className="text-xs text-green-400">Using your saved master CV</span>
                 )}
               </div>
               <CVUpload
@@ -282,9 +263,7 @@ export default function TailorPage() {
               />
             </div>
             <div>
-              <h2 className="mb-3 text-sm font-semibold text-gray-400">
-                Job Description
-              </h2>
+              <h2 className="mb-3 text-sm font-semibold text-gray-400">Job Description</h2>
               <JobDescriptionInput
                 company={company}
                 jobTitle={jobTitle}
@@ -299,23 +278,15 @@ export default function TailorPage() {
               disabled={!canTailor || isLoading}
               className="w-full rounded-xl bg-white py-3 text-sm font-semibold text-gray-900 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isLoading
-                ? "Tailoring..."
-                : needsSave
-                  ? "Save CV and tailor"
-                  : "Tailor CV"}
+              {isLoading ? 'Tailoring...' : needsSave ? 'Save CV and tailor' : 'Tailor CV'}
             </button>
-            {saveError && (
-              <p className="text-sm text-red-400">{saveError}</p>
-            )}
+            {saveError && <p className="text-sm text-red-400">{saveError}</p>}
           </div>
 
           <div>
             {isLoading && !result && (
               <div className="rounded-xl border border-white/10 bg-white/5 p-6">
-                <p className="mb-3 text-sm font-semibold text-gray-400">
-                  Generating...
-                </p>
+                <p className="mb-3 text-sm font-semibold text-gray-400">Generating...</p>
                 <pre className="max-h-96 overflow-auto text-xs text-gray-500 whitespace-pre-wrap">
                   {completion}
                 </pre>
@@ -323,9 +294,7 @@ export default function TailorPage() {
             )}
             {parseError && (
               <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-6">
-                <p className="text-sm text-red-400">
-                  Could not parse the response. Raw output:
-                </p>
+                <p className="text-sm text-red-400">Could not parse the response. Raw output:</p>
                 <pre className="mt-3 max-h-96 overflow-auto text-xs text-gray-400 whitespace-pre-wrap">
                   {completion}
                 </pre>
@@ -335,8 +304,8 @@ export default function TailorPage() {
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4">
                 <p className="text-xs text-blue-200">
                   Add these {savableDetails.length} detail
-                  {savableDetails.length > 1 ? "s" : ""} to your master CV so you do not
-                  have to re-enter them next time?
+                  {savableDetails.length > 1 ? 's' : ''} to your master CV so you do not have to
+                  re-enter them next time?
                 </p>
                 <div className="flex gap-2">
                   <button

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import { MasterCVSummary } from "@/lib/types";
-import { LIMITS, validateUpload } from "@/lib/guardrails";
+import { useEffect, useRef, useState } from 'react';
+import { MasterCVSummary } from '@/lib/types';
+import { LIMITS, validateUpload } from '@/lib/guardrails';
 
 interface CVUploadProps {
   value: string;
@@ -49,14 +49,14 @@ export function CVUpload({
     const check = validateUpload(file);
     if (!check.ok) {
       setUploadError(check.error);
-      e.target.value = "";
+      e.target.value = '';
       return;
     }
     setUploading(true);
     const form = new FormData();
-    form.append("file", file);
-    const res = await fetch("/api/master-cv/upload", {
-      method: "POST",
+    form.append('file', file);
+    const res = await fetch('/api/master-cv/upload', {
+      method: 'POST',
       body: form,
     });
     const data = await res.json();
@@ -65,12 +65,12 @@ export function CVUpload({
       // name it after the file (minus the .pdf extension).
       onNewCV();
       onChange(data.content);
-      onNameChange(file.name.replace(/\.pdf$/i, ""));
+      onNameChange(file.name.replace(/\.pdf$/i, ''));
     } else {
-      setUploadError(data.error || "Upload failed.");
+      setUploadError(data.error || 'Upload failed.');
     }
     setUploading(false);
-    e.target.value = ""; // allow re-uploading the same file
+    e.target.value = ''; // allow re-uploading the same file
   };
 
   const handleSave = async () => {
@@ -82,13 +82,7 @@ export function CVUpload({
     setTimeout(() => setJustSaved(false), 2000);
   };
 
-  const saveLabel = saving
-    ? "Saving..."
-    : justSaved
-      ? "Saved!"
-      : isSaved
-        ? "Update"
-        : "Save";
+  const saveLabel = saving ? 'Saving...' : justSaved ? 'Saved!' : isSaved ? 'Update' : 'Save';
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const id = e.target.value;
@@ -113,16 +107,12 @@ export function CVUpload({
   useEffect(() => {
     if (!confirmOpen) return;
     const onClick = (e: MouseEvent) => {
-      if (
-        !deleting &&
-        confirmRef.current &&
-        !confirmRef.current.contains(e.target as Node)
-      ) {
+      if (!deleting && confirmRef.current && !confirmRef.current.contains(e.target as Node)) {
         setConfirmOpen(false);
       }
     };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
   }, [confirmOpen, deleting]);
 
   return (
@@ -130,17 +120,13 @@ export function CVUpload({
       {savedCVs.length > 0 && (
         <div className="flex items-center gap-2">
           <select
-            value={selectedId ?? ""}
+            value={selectedId ?? ''}
             onChange={handleSelectChange}
             className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white [color-scheme:dark] focus:border-white/20 focus:outline-none"
-            style={{ background: "black" }}
+            style={{ background: 'black' }}
           >
             {savedCVs.map((cv) => (
-              <option
-                key={cv.id}
-                value={cv.id}
-                className="bg-gray-900 text-white"
-              >
+              <option key={cv.id} value={cv.id} className="bg-gray-900 text-white">
                 {cv.name}
               </option>
             ))}
@@ -160,12 +146,10 @@ export function CVUpload({
             {confirmOpen && (
               <div className="absolute top-full right-0 z-20 mt-2 w-64 rounded-lg border border-white/10 bg-gray-900 p-3 shadow-xl">
                 <p className="text-xs leading-relaxed text-gray-400">
-                  Delete{" "}
-                  <span className="font-medium text-gray-200">
-                    {selectedCV?.name ?? "this CV"}
-                  </span>
-                  ? This also removes every tailored CV generated from it (its
-                  History entries) and cannot be undone.
+                  Delete{' '}
+                  <span className="font-medium text-gray-200">{selectedCV?.name ?? 'this CV'}</span>
+                  ? This also removes every tailored CV generated from it (its History entries) and
+                  cannot be undone.
                 </p>
                 <div className="mt-3 flex justify-end gap-2">
                   <button
@@ -182,7 +166,7 @@ export function CVUpload({
                     disabled={deleting}
                     className="cursor-pointer rounded-md bg-red-500 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-red-600 disabled:opacity-50"
                   >
-                    {deleting ? "Deleting..." : "Delete"}
+                    {deleting ? 'Deleting...' : 'Delete'}
                   </button>
                 </div>
               </div>
@@ -204,7 +188,7 @@ export function CVUpload({
           disabled={uploading}
           className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-gray-400 transition hover:border-white/20 hover:text-gray-300 disabled:opacity-50"
         >
-          {uploading ? "Parsing..." : "Upload PDF"}
+          {uploading ? 'Parsing...' : 'Upload PDF'}
         </button>
         <button
           onClick={handleSave}
@@ -213,17 +197,9 @@ export function CVUpload({
         >
           {saveLabel}
         </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".pdf"
-          className="hidden"
-          onChange={handleFile}
-        />
+        <input ref={fileRef} type="file" accept=".pdf" className="hidden" onChange={handleFile} />
       </div>
-      {uploadError && (
-        <p className="text-xs text-red-400">{uploadError}</p>
-      )}
+      {uploadError && <p className="text-xs text-red-400">{uploadError}</p>}
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}

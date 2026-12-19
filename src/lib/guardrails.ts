@@ -71,7 +71,10 @@ function shortField(label: string) {
   return z
     .string({ error: `${label} is required.` })
     .min(1, `${label} is required.`)
-    .max(LIMITS.shortFieldChars, `${label} is too long (max ${LIMITS.shortFieldChars} characters).`);
+    .max(
+      LIMITS.shortFieldChars,
+      `${label} is too long (max ${LIMITS.shortFieldChars} characters).`,
+    );
 }
 
 const cvTextSchema = bodyText('CV', LIMITS.cvChars);
@@ -97,7 +100,10 @@ const tailorSchema = z.object({
   jobTitle: shortField('Job title'),
   supplementalDetails: z
     .array(supplementalItemSchema)
-    .max(LIMITS.supplementalMaxItems, `Too many supplemental details (max ${LIMITS.supplementalMaxItems}).`)
+    .max(
+      LIMITS.supplementalMaxItems,
+      `Too many supplemental details (max ${LIMITS.supplementalMaxItems}).`,
+    )
     .optional(),
 });
 
@@ -105,10 +111,10 @@ const tailorSchema = z.object({
 // an oversized PDF reports a size error (413). Built from the File's own fields.
 const uploadSchema = z
   .object({ name: z.string(), type: z.string(), size: z.number() })
-  .refine(
-    (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'),
-    { error: 'Only PDF files are supported.', path: ['type'] },
-  )
+  .refine((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'), {
+    error: 'Only PDF files are supported.',
+    path: ['type'],
+  })
   .refine((f) => f.size <= LIMITS.uploadBytes, {
     error: `File is too large (max ${LIMITS.uploadBytes / (1024 * 1024)} MB).`,
     path: ['size'],

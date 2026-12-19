@@ -7,15 +7,7 @@
 // Dynamically imported on the client only, so @react-pdf/renderer never reaches
 // the SSR or initial bundle.
 
-import {
-  Document,
-  Page,
-  Text,
-  View,
-  Link,
-  StyleSheet,
-  pdf,
-} from '@react-pdf/renderer';
+import { Document, Page, Text, View, Link, StyleSheet, pdf } from '@react-pdf/renderer';
 import PDFDocument from '@react-pdf/pdfkit';
 import { getDocumentProxy } from 'unpdf';
 import { TailorResult, TailoredCVContent } from './types';
@@ -99,7 +91,12 @@ function makeStyles(scale: number) {
     plain: { fontSize: 8, color: '#000000' },
 
     // Section heading: blue word + thin gray rule filling the rest of the line.
-    headingRow: { flexDirection: 'row', alignItems: 'center', marginTop: u(11), marginBottom: u(4) },
+    headingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: u(11),
+      marginBottom: u(4),
+    },
     headingText: { fontFamily: 'Helvetica-Bold', fontSize: u(12), color: HEADING_BLUE },
     headingRule: {
       flex: 1,
@@ -148,10 +145,20 @@ function makeStyles(scale: number) {
       textOverflow: 'ellipsis',
     },
     expMeta: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 0 },
-    expLocation: { fontFamily: 'Helvetica-Oblique', fontSize: u(10), color: MUTED, marginRight: u(10) },
+    expLocation: {
+      fontFamily: 'Helvetica-Oblique',
+      fontSize: u(10),
+      color: MUTED,
+      marginRight: u(10),
+    },
     expDates: { fontFamily: 'Helvetica-Bold', fontSize: u(10) },
 
-    subHeading: { fontFamily: 'Helvetica-Bold', fontSize: u(9.5), marginTop: u(4), marginBottom: u(1) },
+    subHeading: {
+      fontFamily: 'Helvetica-Bold',
+      fontSize: u(9.5),
+      marginTop: u(4),
+      marginBottom: u(1),
+    },
 
     // Bullet list with hanging indent.
     bulletRow: { flexDirection: 'row', marginBottom: u(1.5) },
@@ -218,10 +225,7 @@ function truncateToWidth(text: string, font: string, size: number, room: number)
   return '…';
 }
 
-function layoutHeader(
-  e: TailoredCVContent['experience'][number],
-  scale: number,
-): HeaderLayout {
+function layoutHeader(e: TailoredCVContent['experience'][number], scale: number): HeaderLayout {
   const size = 10 * scale;
   const gap = 10 * scale;
   if (!e.company) return { placement: 'centered', size, gap, company: e.company };
@@ -249,9 +253,7 @@ function layoutHeader(
 
   // Tighten the gaps, then shrink this row's text just enough to fit.
   const minGap = MIN_COMPANY_GAP * scale;
-  const fitSize =
-    (CONTENT_WIDTH - locationGap - 2 * minGap - FIT_SLACK) /
-    (company + title + meta);
+  const fitSize = (CONTENT_WIDTH - locationGap - 2 * minGap - FIT_SLACK) / (company + title + meta);
   if (fitSize >= size * MIN_HEADER_SHRINK) {
     return {
       placement: 'between',
@@ -387,11 +389,11 @@ function CVDocument({
                   </View>
                   {e.subsections.map((sub, j) => (
                     <View key={j}>
-                      {sub.heading ? (
-                        <Text style={styles.subHeading}>{sub.heading}</Text>
-                      ) : null}
+                      {sub.heading ? <Text style={styles.subHeading}>{sub.heading}</Text> : null}
                       {sub.bullets.map((b, k) => (
-                        <Bullet key={k} styles={styles}>{b}</Bullet>
+                        <Bullet key={k} styles={styles}>
+                          {b}
+                        </Bullet>
                       ))}
                     </View>
                   ))}

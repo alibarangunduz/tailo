@@ -172,9 +172,7 @@ export function CvEditor({ cv, onChange }: CvEditorProps) {
                         }
                       />
                       <button
-                        onClick={() =>
-                          setSubsection(i, j, { bullets: removeAt(sub.bullets, k) })
-                        }
+                        onClick={() => setSubsection(i, j, { bullets: removeAt(sub.bullets, k) })}
                         className={`${smallButtonClass} pt-1.5`}
                         aria-label="Remove bullet"
                       >
