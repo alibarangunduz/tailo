@@ -250,11 +250,27 @@ export function namesExact(cv: TailoredCVContent, master: string): string | null
   return null;
 }
 
+// Removes each "(...)" group, up to its first ")", like /\([^)]*\)/g, in one
+// linear pass. Once a "(" has no ")" after it, no later "(" can match either.
+export function stripParentheticals(text: string): string {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const open = text.indexOf('(', i);
+    if (open === -1) break;
+    const close = text.indexOf(')', open + 1);
+    if (close === -1) break;
+    out += text.slice(i, open);
+    i = close + 1;
+  }
+  return out + text.slice(i);
+}
+
 // Share of skill items (parentheticals stripped) that appear in the master CV.
 export function skillsGrounded(cv: TailoredCVContent, master: string): number {
   const m = loose(master);
   const items = cv.skills
-    .flatMap((s) => s.items.replace(/\([^)]*\)/g, '').split(','))
+    .flatMap((s) => stripParentheticals(s.items).split(','))
     .map((s) => s.trim())
     .filter(Boolean);
   if (!items.length) return 1;

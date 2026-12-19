@@ -11,6 +11,7 @@ import {
   gradeCase,
   namesExact,
   skillsGrounded,
+  stripParentheticals,
   validateResult,
   withinBudget,
   type EvalCase,
@@ -184,6 +185,46 @@ describe('skillsGrounded', () => {
         (c.skills = [{ category: 'Languages', items: 'TypeScript, Rust, Go (Golang), Elixir' }]),
     );
     expect(skillsGrounded(c, MASTER_CV)).toBe(0.5);
+  });
+});
+
+describe('stripParentheticals', () => {
+  // The regex it replaced (SonarQube S8786: super-linear backtracking).
+  const viaRegex = (t: string) => t.replace(/\([^)]*\)/g, '');
+
+  it('matches the old regex on edge cases', () => {
+    for (const t of [
+      '',
+      'Go (Golang), Rust',
+      'a (b) c (d)',
+      'nested (a (b) c) d',
+      'unclosed ( tail',
+      'close ) before ( open',
+      '()()',
+      '((x)',
+      'x (y',
+    ]) {
+      expect(stripParentheticals(t), t).toBe(viaRegex(t));
+    }
+  });
+
+  it('matches the old regex on random input', () => {
+    let seed = 1;
+    const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let n = 0; n < 2000; n++) {
+      const t = Array.from(
+        { length: Math.floor(rand() * 20) },
+        () => 'a()(, '[Math.floor(rand() * 6)],
+      ).join('');
+      expect(stripParentheticals(t), JSON.stringify(t)).toBe(viaRegex(t));
+    }
+  });
+
+  it('stays fast on many unmatched parentheses', () => {
+    const t = '('.repeat(200_000);
+    const start = performance.now();
+    expect(stripParentheticals(t)).toBe(t);
+    expect(performance.now() - start).toBeLessThan(100);
   });
 });
 

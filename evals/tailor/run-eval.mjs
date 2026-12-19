@@ -293,7 +293,11 @@ function checkHarness(statePath, st, approve) {
       ),
     ),
   ].filter((f) => existsSync(f));
-  const paths = [...new Set([self, ...lockfiles, ...listed.map((p) => resolve(p))])].sort();
+  // Code-unit order (what a bare sort() does), stated explicitly. Not
+  // localeCompare: the hash must not depend on the machine's locale.
+  const paths = [...new Set([self, ...lockfiles, ...listed.map((p) => resolve(p))])].sort((a, b) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
   const h = createHash('sha256');
   const hashed = [];
   for (const p of paths) {
