@@ -641,9 +641,9 @@ Rule: every saving is measured with the eval against quality before it ships.
   on state-changing routes
 - [ ] **Upload safety:** parse PDFs with a time and page limit so a malicious PDF
   cannot hang a function; reject encrypted PDFs with a clear message
-- [ ] **Dependencies:** Dependabot and `npm audit` in CI are set up; clear the
-  production advisories the `audit` job reports; turn on GitHub secret
-  scanning and push protection
+- [x] **Dependencies:** Dependabot and `npm audit` in CI (fails on high or
+  critical production advisories); production advisories cleared in 0.3.1
+- [ ] **Secret scanning:** turn on GitHub secret scanning and push protection
 - [ ] **Secrets:** rotate before launch; least-privilege API keys; no secrets in
   client bundles (CI check that `NEXT_PUBLIC_` holds nothing secret)
 - [ ] **Bot protection** (Cloudflare Turnstile) on sign-in and upload

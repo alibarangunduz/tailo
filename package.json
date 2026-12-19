@@ -1,6 +1,6 @@
 {
   "name": "tailo",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -21,20 +21,20 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^3.0.78",
-    "@ai-sdk/react": "^3.0.186",
-    "@auth/prisma-adapter": "^2.11.2",
+    "@ai-sdk/anthropic": "^3.0.148",
+    "@ai-sdk/react": "^3.0.354",
+    "@auth/prisma-adapter": "^2.11.3",
     "@prisma/client": "^5.22.0",
     "@react-pdf/pdfkit": "^5.1.1",
     "@react-pdf/renderer": "^4.5.1",
-    "ai": "^6.0.184",
-    "next": "16.2.6",
-    "next-auth": "^5.0.0-beta.31",
+    "ai": "^6.0.351",
+    "next": "16.5.3",
+    "next-auth": "^5.0.0-beta.32",
     "prisma": "^5.22.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "unpdf": "^1.6.2",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -51,7 +51,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.5.3",
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.7.0",
