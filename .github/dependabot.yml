@@ -9,8 +9,10 @@ updates:
       prefix: 'fix(deps)'
       prefix-development: 'build(deps-dev)'
     # Major versions break APIs (Prisma 7, TypeScript 7, pdfkit 6): they are
-    # planned as their own /feature tasks, not merged from a bot PR.
-    # Security updates still arrive for every version.
+    # planned as their own /feature tasks, not merged from a bot PR. This only
+    # limits version updates. Security fixes come from Dependabot security
+    # updates (a repo setting) and the weekly npm audit job, which fails on
+    # high or critical advisories.
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
@@ -35,6 +37,8 @@ updates:
       interval: monthly
     commit-message:
       prefix: 'ci'
+    # Majors are kept for actions: they are small, CI proves them, and a
+    # human merges the one grouped PR.
     groups:
       actions:
         patterns: ['*']

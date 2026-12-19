@@ -25,7 +25,8 @@
     "db:generate": "prisma generate",
     "typegen": "next typegen",
     "e2e:browsers": "playwright install --with-deps chromium",
-    "commitlint": "commitlint"
+    "commitlint": "commitlint",
+    "e2e:serve": "tsx e2e/serve.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.148",

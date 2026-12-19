@@ -31,6 +31,9 @@ jobs:
         with:
           # Full history, so SonarQube can tell new code from old.
           fetch-depth: 0
+          # The third-party scanner runs in this job: keep GITHUB_TOKEN out
+          # of .git/config.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

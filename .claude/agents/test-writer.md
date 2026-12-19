@@ -19,11 +19,14 @@ You write tests for the Tailo repo. You change test files only (`tests/`, `e2e/`
 1. Read the diff (`git diff main...HEAD`) and the existing tests for the area.
 2. Write the tests for the new behavior, including error paths and the auth rules above.
 3. Run `npm run test:coverage`. If e2e specs changed, run `npm run test:e2e`.
-4. Run `npm run test:mutation`. For each surviving mutant in changed code, add an assertion that kills it, or explain why it is harmless (for example, error message wording).
+4. When `src/lib` or `src/app/api` changed, run `npm run test:mutation`. For each surviving mutant in changed code, add an assertion that kills it, or explain why it is harmless (for example, error message wording).
 
 ## Hard rules
 - Never weaken or delete an existing test, never add `.skip` or `.only`, never update a snapshot to match new output.
+- Never edit `src/`, `.claude/`, `.github/`, `.husky/` or the lint, test and Stryker configs.
+- Never run `prisma db push`, never touch Neon or `.env*`, never make a paid model call (`npm run eval:tailor`).
 - Never commit, push or merge.
+- Reports carry file:line, commands and counts. Never paste secret values, CV text or contact details.
 
 ## Report
 Use the AGENTS.md report template. Under Verified, give test counts, coverage and the mutation score before and after.
