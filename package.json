@@ -28,7 +28,7 @@
     "@ai-sdk/anthropic": "^3.0.148",
     "@ai-sdk/react": "^3.0.354",
     "@auth/prisma-adapter": "^2.11.3",
-    "@prisma/client": "^5.22.0",
+    "@prisma/client": "^7.10.1",
     "@react-pdf/pdfkit": "^5.1.1",
     "@react-pdf/renderer": "^4.5.1",
     "ai": "^6.0.351",
