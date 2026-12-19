@@ -21,7 +21,11 @@
     "prepare": "husky",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "sonar": "npm run test:coverage && node --env-file-if-exists=.env.local node_modules/@sonar/scan/bin/sonar-scanner.js"
+    "sonar": "npm run test:coverage && node --env-file-if-exists=.env.local node_modules/@sonar/scan/bin/sonar-scanner.js",
+    "db:generate": "prisma generate",
+    "typegen": "next typegen",
+    "e2e:browsers": "playwright install --with-deps chromium",
+    "commitlint": "commitlint"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.148",

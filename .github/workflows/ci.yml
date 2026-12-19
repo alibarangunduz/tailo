@@ -33,11 +33,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # No dependency install scripts: a compromised package cannot run code
+      # here. Nothing in CI needs them (Prisma is generated explicitly below).
+      - run: npm ci --ignore-scripts
       # Local only: generates the Prisma client types, never touches a database.
-      - run: npx prisma generate
+      - run: npm run db:generate
       # Route types (RouteContext) that a dev server or build would normally emit.
-      - run: npx next typegen
+      - run: npm run typegen
       - run: npm run lint
       - run: npm run typecheck
       # Unit, integration and offline eval tests with coverage thresholds.
@@ -72,9 +74,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: >
-          npx commitlint
+          npm run commitlint --
           --from ${{ github.event.pull_request.base.sha }}
           --to ${{ github.event.pull_request.head.sha }}
           --verbose
@@ -115,11 +117,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx prisma generate
+      - run: npm ci --ignore-scripts
+      - run: npm run db:generate
       # The production build doubles as the "does it build" check.
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      # The locally installed Playwright version, never one fetched by npx.
+      - run: npm run e2e:browsers
       - run: npm run test:e2e
       # Always kept, so a test that passed only on retry (flaky) can be
       # diagnosed from its trace.
@@ -143,9 +146,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx prisma generate
-      - run: npx next typegen
+      - run: npm ci --ignore-scripts
+      - run: npm run db:generate
+      - run: npm run typegen
       # Fails when the mutation score drops below the break threshold in
       # stryker.config.mjs.
       - run: npm run test:mutation
