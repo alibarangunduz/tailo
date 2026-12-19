@@ -41,7 +41,7 @@ jobs:
       # Auth, Prisma and the Anthropic models are mocked, so no secrets are
       # needed. The paid eval (npm run eval:tailor) stays a manual step.
       - run: npm run test:coverage
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
@@ -113,7 +113,7 @@ jobs:
       - run: npm run test:e2e
       # Always kept, so a test that passed only on retry (flaky) can be
       # diagnosed from its trace.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
@@ -139,7 +139,7 @@ jobs:
       # Fails when the mutation score drops below the break threshold in
       # stryker.config.mjs.
       - run: npm run test:mutation
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mutation-report
