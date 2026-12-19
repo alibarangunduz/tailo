@@ -150,6 +150,22 @@ Based on "How I work with AI agents" (alibarangunduz.com/writing).
 - After a push, give the user a ready PR title (Conventional Commits) and
   body. The user opens the PR.
 
+### Agent team (`.claude/agents/`, `.claude/skills/`)
+
+| Agent | Role | Writes code |
+| --- | --- | --- |
+| `implementer` | one agreed task, with its tests, until `npm run check` is green | yes |
+| `test-writer` | Vitest and Playwright tests, kills surviving mutants | tests only |
+| `reviewer` | fresh eyes on spec + diff, tries to break it | no |
+| `security-reviewer` | auth and `userId` scoping, guardrails, PII, secrets, GDPR | no |
+
+- `/feature`: intent, plan (user approves), implement, test, review, verify,
+  report. The user approves pushes and merges.
+- `/pre-pr`: `reviewer` and `security-reviewer` in parallel on the diff; the
+  calling agent confirms each finding before reporting it.
+- Agents load when a session starts. Headless:
+  `claude -p --agent reviewer "Review git diff main...HEAD"`.
+
 ### Reporting
 
 Report once, at the end, in this shape. Decisions first; link details, do
