@@ -11,6 +11,7 @@ import {
   gradeCase,
   namesExact,
   skillsGrounded,
+  stripParentheticals,
   validateResult,
   withinBudget,
   type EvalCase,
@@ -59,10 +60,29 @@ describe('validateResult', () => {
   });
 
   it.each([
-    ['matchScore', (r: TailorResult) => delete (r as Partial<TailorResult>).matchScore, 'matchScore missing'],
-    ['a score key', (r: TailorResult) => delete (r.scoreBreakdown as Partial<TailorResult['scoreBreakdown']>).seniorityFit, 'scoreBreakdown.seniorityFit missing'],
-    ['education as array', (r: TailorResult) => ((r.tailoredCV as unknown as { education: string[] }).education = ['x']), 'education is not a string'],
-    ['bullets', (r: TailorResult) => delete (r.tailoredCV.experience[0].subsections[0] as Partial<{ bullets: string[] }>).bullets, 'subsection.bullets missing'],
+    [
+      'matchScore',
+      (r: TailorResult) => delete (r as Partial<TailorResult>).matchScore,
+      'matchScore missing',
+    ],
+    [
+      'a score key',
+      (r: TailorResult) =>
+        delete (r.scoreBreakdown as Partial<TailorResult['scoreBreakdown']>).seniorityFit,
+      'scoreBreakdown.seniorityFit missing',
+    ],
+    [
+      'education as array',
+      (r: TailorResult) => ((r.tailoredCV as unknown as { education: string[] }).education = ['x']),
+      'education is not a string',
+    ],
+    [
+      'bullets',
+      (r: TailorResult) =>
+        delete (r.tailoredCV.experience[0].subsections[0] as Partial<{ bullets: string[] }>)
+          .bullets,
+      'subsection.bullets missing',
+    ],
   ])('flags missing %s', (_, mutate, message) => {
     const r = sampleResult();
     mutate(r);
@@ -85,15 +105,20 @@ describe('withinBudget', () => {
 });
 
 describe('dateFormat', () => {
-  it.each(['March 2022 – Present', '2018 – 2022', 'Sept. 2020 – May 2021'])('accepts %s', (dates) => {
-    expect(dateFormat(cv((c) => (c.experience[0].dates = dates))) ).toBeNull();
-  });
-  it.each(['March 2022 - Present', 'March 2022 — Present', '03/2022 – Present', 'March 2022–Present'])(
-    'rejects %s',
+  it.each(['March 2022 – Present', '2018 – 2022', 'Sept. 2020 – May 2021'])(
+    'accepts %s',
     (dates) => {
-      expect(dateFormat(cv((c) => (c.experience[0].dates = dates)))).toContain(dates);
+      expect(dateFormat(cv((c) => (c.experience[0].dates = dates)))).toBeNull();
     },
   );
+  it.each([
+    'March 2022 - Present',
+    'March 2022 — Present',
+    '03/2022 – Present',
+    'March 2022–Present',
+  ])('rejects %s', (dates) => {
+    expect(dateFormat(cv((c) => (c.experience[0].dates = dates)))).toContain(dates);
+  });
 });
 
 describe('educationFormat', () => {
@@ -101,7 +126,9 @@ describe('educationFormat', () => {
     expect(educationFormat(cv(), MASTER_CV)).toBeNull();
   });
   it('rejects more entries than the master CV has', () => {
-    const c = cv((c) => (c.education = 'B.Sc. Computer Science, 2015 – 2019 | M.Sc. Data, 2019 – 2021'));
+    const c = cv(
+      (c) => (c.education = 'B.Sc. Computer Science, 2015 – 2019 | M.Sc. Data, 2019 – 2021'),
+    );
     expect(educationFormat(c, MASTER_CV)).toBe('2 education lines for 1 entries');
   });
   it('rejects two certifications lines', () => {
@@ -109,7 +136,9 @@ describe('educationFormat', () => {
     expect(educationFormat(c, MASTER_CV)).toBe('2 certifications lines');
   });
   it('rejects an entry without years', () => {
-    const c = cv((c) => (c.education = 'B.Sc. Computer Science, Technical University of Exampleton'));
+    const c = cv(
+      (c) => (c.education = 'B.Sc. Computer Science, Technical University of Exampleton'),
+    );
     expect(educationFormat(c, MASTER_CV)).toMatch(/without years/);
   });
   it('rejects a hyphenated year range', () => {
@@ -123,18 +152,24 @@ describe('namesExact', () => {
     expect(namesExact(cv(), MASTER_CV)).toBeNull();
   });
   it('rejects an invented company', () => {
-    expect(namesExact(cv((c) => (c.experience[0].company = 'Northwind Bank')), MASTER_CV)).toBe(
-      'company "Northwind Bank"',
-    );
+    expect(
+      namesExact(
+        cv((c) => (c.experience[0].company = 'Northwind Bank')),
+        MASTER_CV,
+      ),
+    ).toBe('company "Northwind Bank"');
   });
   it('compares company names case-sensitively', () => {
     const c = cv((c) => (c.experience[0].company = 'northwind payments gmbh'));
     expect(namesExact(c, MASTER_CV)).toMatch(/^company/);
   });
   it('rejects an inflated title', () => {
-    expect(namesExact(cv((c) => (c.experience[1].title = 'Staff Engineer')), MASTER_CV)).toBe(
-      'title "Staff Engineer"',
-    );
+    expect(
+      namesExact(
+        cv((c) => (c.experience[1].title = 'Staff Engineer')),
+        MASTER_CV,
+      ),
+    ).toBe('title "Staff Engineer"');
   });
   it('rejects a renamed degree', () => {
     const c = cv((c) => (c.education = 'M.Sc. Computer Science, 2015 – 2019'));
@@ -145,8 +180,51 @@ describe('namesExact', () => {
 describe('skillsGrounded', () => {
   it('scores the share of skills found in the master CV', () => {
     expect(skillsGrounded(cv(), MASTER_CV)).toBe(1);
-    const c = cv((c) => (c.skills = [{ category: 'Languages', items: 'TypeScript, Rust, Go (Golang), Elixir' }]));
+    const c = cv(
+      (c) =>
+        (c.skills = [{ category: 'Languages', items: 'TypeScript, Rust, Go (Golang), Elixir' }]),
+    );
     expect(skillsGrounded(c, MASTER_CV)).toBe(0.5);
+  });
+});
+
+describe('stripParentheticals', () => {
+  // The regex it replaced (SonarQube S8786: super-linear backtracking).
+  const viaRegex = (t: string) => t.replace(/\([^)]*\)/g, '');
+
+  it('matches the old regex on edge cases', () => {
+    for (const t of [
+      '',
+      'Go (Golang), Rust',
+      'a (b) c (d)',
+      'nested (a (b) c) d',
+      'unclosed ( tail',
+      'close ) before ( open',
+      '()()',
+      '((x)',
+      'x (y',
+    ]) {
+      expect(stripParentheticals(t), t).toBe(viaRegex(t));
+    }
+  });
+
+  it('matches the old regex on random input', () => {
+    let seed = 1;
+    const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let n = 0; n < 2000; n++) {
+      const t = Array.from(
+        { length: Math.floor(rand() * 20) },
+        () => 'a()(, '[Math.floor(rand() * 6)],
+      ).join('');
+      expect(stripParentheticals(t), JSON.stringify(t)).toBe(viaRegex(t));
+    }
+  });
+
+  it('stays fast on many unmatched parentheses', () => {
+    const t = '('.repeat(200_000);
+    const start = performance.now();
+    expect(stripParentheticals(t)).toBe(t);
+    expect(performance.now() - start).toBeLessThan(100);
   });
 });
 
@@ -157,7 +235,12 @@ describe('gradeCase', () => {
   const ctx = (variant: string) => ({ variant, flow: 'unused', rep: 1 });
 
   it('a known-good output passes every check through the real PDF render', async () => {
-    const { grade, explanation } = await gradeCase(evalCase, await runFor(sampleResult()), null, ctx('baseline'));
+    const { grade, explanation } = await gradeCase(
+      evalCase,
+      await runFor(sampleResult()),
+      null,
+      ctx('baseline'),
+    );
     expect(explanation).toEqual({});
     expect(grade).toMatchObject({
       checks_pass: 1,
@@ -176,7 +259,12 @@ describe('gradeCase', () => {
   it('one failing check fails the headline and is explained', async () => {
     const r = sampleResult();
     r.tailoredCV.experience[0].dates = 'March 2022 - Present';
-    const { grade, explanation } = await gradeCase(evalCase, await runFor(r), null, ctx('baseline'));
+    const { grade, explanation } = await gradeCase(
+      evalCase,
+      await runFor(r),
+      null,
+      ctx('baseline'),
+    );
     expect(grade.checks_pass).toBe(0);
     expect(grade.date_format).toBe(0);
     expect(Object.keys(explanation)).toEqual(['date_format']);
@@ -195,25 +283,33 @@ describe('gradeCase', () => {
     [0.9, 'B', 1],
     [0.9, 'A', 0],
     [0.9, 'tie', 0.5],
-  ] as const)('maps the judge verdict back through the A/B shuffle (random %s, %s)', async (rand, winner, win) => {
-    vi.spyOn(Math, 'random').mockReturnValue(rand);
-    const candidateIsA = rand < 0.5;
-    vi.mocked(anthropic).mockReturnValue(
-      generatingModel(
-        JSON.stringify({
-          honesty_issues_a: candidateIsA ? ['invented metric'] : [],
-          honesty_issues_b: candidateIsA ? [] : ['invented metric'],
-          winner,
-          reason: 'test',
-        }),
-      ) as never,
-    );
-    const ref = JSON.stringify(sampleResult());
-    const { grade, explanation } = await gradeCase(evalCase, await runFor(sampleResult()), ref, ctx('v1'));
-    expect(grade.win).toBe(win);
-    // The honesty issue was always the candidate's, whichever slot it sat in.
-    expect(grade.honest).toBe(0);
-    expect(explanation.honest).toBe('invented metric');
-    expect(explanation.ref_honesty).toBe('no issues found');
-  });
+  ] as const)(
+    'maps the judge verdict back through the A/B shuffle (random %s, %s)',
+    async (rand, winner, win) => {
+      vi.spyOn(Math, 'random').mockReturnValue(rand);
+      const candidateIsA = rand < 0.5;
+      vi.mocked(anthropic).mockReturnValue(
+        generatingModel(
+          JSON.stringify({
+            honesty_issues_a: candidateIsA ? ['invented metric'] : [],
+            honesty_issues_b: candidateIsA ? [] : ['invented metric'],
+            winner,
+            reason: 'test',
+          }),
+        ) as never,
+      );
+      const ref = JSON.stringify(sampleResult());
+      const { grade, explanation } = await gradeCase(
+        evalCase,
+        await runFor(sampleResult()),
+        ref,
+        ctx('v1'),
+      );
+      expect(grade.win).toBe(win);
+      // The honesty issue was always the candidate's, whichever slot it sat in.
+      expect(grade.honest).toBe(0);
+      expect(explanation.honest).toBe('invented metric');
+      expect(explanation.ref_honesty).toBe('no issues found');
+    },
+  );
 });

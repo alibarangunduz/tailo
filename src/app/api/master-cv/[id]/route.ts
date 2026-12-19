@@ -5,10 +5,7 @@ export const dynamic = 'force-dynamic';
 
 // Returns a single master CV (with content) by id, scoped to the owner. Another
 // user's id returns 404 (not 403) so record existence is not leaked.
-export async function GET(
-  _req: Request,
-  ctx: RouteContext<'/api/master-cv/[id]'>,
-) {
+export async function GET(_req: Request, ctx: RouteContext<'/api/master-cv/[id]'>) {
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 
@@ -21,10 +18,7 @@ export async function GET(
 // Deletes a master CV by id, only if it belongs to the caller. Its tailored
 // versions reference it via a required relation, so they are removed first in
 // the same transaction.
-export async function DELETE(
-  _req: Request,
-  ctx: RouteContext<'/api/master-cv/[id]'>,
-) {
+export async function DELETE(_req: Request, ctx: RouteContext<'/api/master-cv/[id]'>) {
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 

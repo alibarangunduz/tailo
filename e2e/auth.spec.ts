@@ -8,9 +8,7 @@ test.describe('signed out', () => {
   for (const path of ['/tailor', '/history', '/settings']) {
     test(`${path} redirects to sign-in with a callback`, async ({ page }) => {
       await page.goto(path);
-      await expect(page).toHaveURL(
-        new RegExp(`/signin\\?callbackUrl=${encodeURIComponent(path)}`),
-      );
+      await expect(page).toHaveURL(new RegExp(`/signin\\?callbackUrl=${encodeURIComponent(path)}`));
       await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
     });
   }

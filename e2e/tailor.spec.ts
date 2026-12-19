@@ -33,9 +33,7 @@ test('tailors a pasted CV and saves it to history', async ({ page, user }) => {
   expect(sent).toContain(JOB.company);
 
   // The run is persisted by the route's onFinish and shows in history.
-  await expect
-    .poll(() => db.tailoredCV.count({ where: { userId: user.id } }))
-    .toBe(1);
+  await expect.poll(() => db.tailoredCV.count({ where: { userId: user.id } })).toBe(1);
   await page.goto('/history');
   await expect(page.getByText('1 tailored versions')).toBeVisible();
   await expect(page.getByText(`${JOB.jobTitle} at ${JOB.company}`)).toBeVisible();
@@ -77,7 +75,10 @@ test('exports a one-page PDF with selectable text', async ({ page, user }) => {
   expect(text).toContain('Senior Software Engineer');
 });
 
-test('shows the raw output when the model does not return JSON', async ({ page, user: _signedIn }) => {
+test('shows the raw output when the model does not return JSON', async ({
+  page,
+  user: _signedIn,
+}) => {
   await page.goto('/tailor');
   await page.getByPlaceholder('Paste your master CV here').fill(MASTER_CV);
   await page.getByPlaceholder('Company').fill(JOB.company);

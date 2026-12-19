@@ -115,7 +115,10 @@ describe('POST /api/tailor', () => {
 
   it('rejects invalid input before spending tokens', async () => {
     expect((await post(body({ company: '' }))).status).toBe(400);
-    prisma.masterCV.findFirst.mockResolvedValue({ id: 'cv1', content: 'a b '.repeat(LIMITS.cvChars) });
+    prisma.masterCV.findFirst.mockResolvedValue({
+      id: 'cv1',
+      content: 'a b '.repeat(LIMITS.cvChars),
+    });
     expect((await post(body())).status).toBe(413);
     expect(anthropic).not.toHaveBeenCalled();
   });
@@ -123,14 +126,18 @@ describe('POST /api/tailor', () => {
   it('passes supplemental details to the model', async () => {
     const model = modelReturning(JSON.stringify(sampleResult()));
     await (
-      await post(body({ supplementalDetails: [{ requirement: 'Banking', note: 'Two years at a bank' }] }))
+      await post(
+        body({ supplementalDetails: [{ requirement: 'Banking', note: 'Two years at a bank' }] }),
+      )
     ).text();
     expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain('Banking: Two years at a bank');
   });
 
   it('does not save, crash, or log CV content when the model returns broken JSON', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    modelReturning('{"matchScore": 80, "tailoredCV": {"summary": "Senior backend engineer at Northwind');
+    modelReturning(
+      '{"matchScore": 80, "tailoredCV": {"summary": "Senior backend engineer at Northwind',
+    );
     const res = await post(body());
     expect(res.status).toBe(200);
     await res.text();
