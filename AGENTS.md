@@ -226,7 +226,8 @@ Details:      link to PR, commit or file
 - SonarQube Cloud (`sonar-project.properties`) scans in the `check` job with
   Vitest coverage, once the `SONAR_TOKEN` secret is set.
   Locally: `npm run sonar` (coverage, then a scan uploaded to SonarQube Cloud;
-  reads `SONAR_TOKEN` from `.env.local`). In VS Code, SonarQube for IDE runs in
+  reads only `SONAR_TOKEN`, from the git-ignored `.env.sonar`, so the scanner
+  never sees the app secrets in `.env.local`). In VS Code, SonarQube for IDE runs in
   connected mode (`.vscode/settings.json`) on open files.
 
 ## File Conventions

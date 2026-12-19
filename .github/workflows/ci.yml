@@ -23,7 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # Only "true" or "false": the token itself reaches the scan step alone,
+      # never npm ci, the tests or anything else in this job.
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,7 +53,7 @@ jobs:
       # coverage (from coverage/lcov.info above). Skipped until the
       # SONAR_TOKEN repository secret exists. Pinned to the v9.0.0 commit.
       - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
-        if: env.SONAR_TOKEN != ''
+        if: env.HAS_SONAR_TOKEN == 'true'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       - uses: actions/upload-artifact@v4

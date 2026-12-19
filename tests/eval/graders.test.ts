@@ -224,7 +224,9 @@ describe('stripParentheticals', () => {
     const t = '('.repeat(200_000);
     const start = performance.now();
     expect(stripParentheticals(t)).toBe(t);
-    expect(performance.now() - start).toBeLessThan(100);
+    // Linear: about 1 ms. The old regex takes minutes on this input, so a
+    // generous bound still catches a regression without flaking on slow CI.
+    expect(performance.now() - start).toBeLessThan(2000);
   });
 });
 
