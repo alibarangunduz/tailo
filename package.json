@@ -34,7 +34,7 @@
     "@auth/prisma-adapter": "^2.11.3",
     "@prisma/client": "^5.22.0",
     "@react-pdf/pdfkit": "^5.1.1",
-    "@react-pdf/renderer": "^4.5.1",
+    "@react-pdf/renderer": "^4.9.2",
     "ai": "^6.0.351",
     "next": "16.5.3",
     "next-auth": "^5.0.0-beta.32",
