@@ -17,8 +17,10 @@
     "e2e:db": "docker compose -f compose.e2e.yml up -d --wait",
     "e2e:db:down": "docker compose -f compose.e2e.yml down",
     "test:mutation": "stryker run",
-    "check": "npm run lint && npm run typecheck && npm run test:coverage",
-    "prepare": "husky"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage",
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.148",
@@ -52,9 +54,11 @@
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "eslint-config-prettier": "10.2.0",
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.7.0",
+    "prettier": "3.10.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",

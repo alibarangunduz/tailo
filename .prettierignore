@@ -1,0 +1,12 @@
+# Generated or vendored output
+.next/
+coverage/
+reports/
+test-results/
+playwright-report/
+.stryker-tmp/
+.playwright-mcp/
+package-lock.json
+next-env.d.ts
+# Prose is wrapped by hand; keep markdown untouched
+*.md
