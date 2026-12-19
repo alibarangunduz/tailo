@@ -22,8 +22,13 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history, so SonarQube can tell new code from old.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -39,6 +44,14 @@ jobs:
       # Auth, Prisma and the Anthropic models are mocked, so no secrets are
       # needed. The paid eval (npm run eval:tailor) stays a manual step.
       - run: npm run test:coverage
+      - run: npm run format:check
+      # SonarQube Cloud: code smells, bugs, security hotspots, duplication and
+      # coverage (from coverage/lcov.info above). Skipped until the
+      # SONAR_TOKEN repository secret exists. Pinned to the v9.0.0 commit.
+      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        if: env.SONAR_TOKEN != ''
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

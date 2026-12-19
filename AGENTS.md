@@ -219,6 +219,12 @@ Details:      link to PR, commit or file
   and audit also run weekly on `main`. Dependabot opens dependency PRs weekly.
 - Lint runs with `--max-warnings=0`. Prefix a deliberately unused binding with
   `_`.
+- Prettier (`.prettierrc.json`) formats code; `npm run format` writes,
+  `npm run format:check` runs in CI and `npm run check`. Markdown is
+  hand-wrapped and not formatted. Bulk reformat commits go in
+  `.git-blame-ignore-revs`.
+- SonarQube Cloud (`sonar-project.properties`) scans in the `check` job with
+  Vitest coverage, once the `SONAR_TOKEN` secret is set.
 
 ## File Conventions
 

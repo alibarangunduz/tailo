@@ -35,6 +35,9 @@ see "Commit messages and versioning" in AGENTS.md.
 ### Changed
 
 - `npm run lint` fails on warnings.
+- Prettier formats the codebase (`npm run format`); CI checks formatting.
+- SonarQube Cloud analysis in CI (`sonar-project.properties`), active once the
+  `SONAR_TOKEN` secret is set.
 
 ## [0.3.0] - 2026-10-19
 
