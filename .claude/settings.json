@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npx tsc *)",
+      "Bash(npx playwright *)",
+      "Bash(docker ps)",
+      "Bash(curl localhost*)"
+    ],
+    "deny": [
+      "Read(./.env*)",
+      "Read(./**/.env*)",
+      "Bash(cat .env*)",
+      "Bash(head .env*)",
+      "Bash(tail .env*)",
+      "Bash(less .env*)",
+      "Bash(grep * .env*)",
+      "Bash(npm run eval:tailor*)",
+      "Bash(npm run sonar*)",
+      "Bash(git push*)",
+      "Bash(gh pr merge*)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(npx prisma db push*)"
+    ]
+  }
+}
