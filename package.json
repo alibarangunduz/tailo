@@ -29,8 +29,8 @@
     "e2e:serve": "tsx e2e/serve.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^3.0.148",
-    "@ai-sdk/react": "^3.0.354",
+    "@ai-sdk/anthropic": "^3.0.150",
+    "@ai-sdk/react": "^3.0.355",
     "@auth/prisma-adapter": "^2.11.3",
     "@prisma/client": "^5.22.0",
     "@react-pdf/pdfkit": "^5.1.1",
