@@ -233,7 +233,7 @@ Details:      link to PR, commit or file
   typecheck; `commit-msg` runs commitlint (Conventional Commits); `pre-push`
   runs `npm run test:coverage`. Do not bypass them with `--no-verify`.
 - CI (`.github/workflows/ci.yml`) jobs: `check` (lint, typecheck, coverage;
-  required by branch protection), `e2e`, `mutation`, `commitlint` (PRs), and
+  required by branch protection), `sonar`, `e2e`, `mutation`, `commitlint` (PRs), and
   `audit` (`npm audit` on production dependencies, high and above). Mutation
   and audit also run weekly on `main`. Dependabot opens dependency PRs weekly.
 - Lint runs with `--max-warnings=0`. Prefix a deliberately unused binding with
@@ -242,9 +242,12 @@ Details:      link to PR, commit or file
   `npm run format:check` runs in CI and `npm run check`. Markdown is
   hand-wrapped and not formatted. Bulk reformat commits go in
   `.git-blame-ignore-revs`.
-- SonarQube Cloud (`sonar-project.properties`) scans in the `check` job with
-  Vitest coverage, once the `SONAR_TOKEN` secret is set.
-  Locally: `npm run sonar` (coverage, then a scan uploaded to SonarQube Cloud;
+- SonarQube Cloud (`sonar-project.properties`) scans in the `sonar` job with the
+  Vitest coverage from `check`. It is secretless (GitHub OIDC, no `SONAR_TOKEN`
+  secret), which needs "secretless analysis" on and "Automatic Analysis" off in
+  SonarQube Cloud. Forks and Dependabot PRs are not scanned.
+  Locally, on `main` only: `npm run sonar` (coverage, then a scan uploaded to
+  SonarQube Cloud, where it replaces the analysis of `main`;
   reads only `SONAR_TOKEN`, from the git-ignored `.env.sonar`, so the scanner
   never sees the app secrets in `.env.local`). In VS Code, SonarQube for IDE runs in
   connected mode (`.vscode/settings.json`) on open files.

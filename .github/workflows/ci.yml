@@ -22,17 +22,10 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      # Only "true" or "false": the token itself reaches the scan step alone,
-      # never npm ci, the tests or anything else in this job.
-      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
-          # Full history, so SonarQube can tell new code from old.
-          fetch-depth: 0
-          # The third-party scanner runs in this job: keep GITHUB_TOKEN out
-          # of .git/config.
+          # Nothing here pushes: keep GITHUB_TOKEN out of .git/config.
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -52,19 +45,59 @@ jobs:
       # needed. The paid eval (npm run eval:tailor) stays a manual step.
       - run: npm run test:coverage
       - run: npm run format:check
-      # SonarQube Cloud: code smells, bugs, security hotspots, duplication and
-      # coverage (from coverage/lcov.info above). Skipped until the
-      # SONAR_TOKEN repository secret exists. Pinned to the v9.0.0 commit.
-      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
-        if: env.HAS_SONAR_TOKEN == 'true'
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # Also read by the sonar job below.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coverage
           path: coverage/
           retention-days: 14
+
+  # SonarQube Cloud: code smells, bugs, security issues, duplication and the
+  # coverage measured in `check`. Secretless: the job's GitHub OIDC identity is
+  # exchanged for a short-lived token, so there is no SONAR_TOKEN secret. A
+  # separate job, so that the tests and npm packages that run in `check` can
+  # never request that token. Nothing from node_modules is executed here.
+  sonar:
+    name: sonar
+    needs: check
+    # Forks cannot get an OIDC token, and Dependabot PRs only change versions.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history, so SonarQube can tell new code from old.
+          fetch-depth: 0
+          # Third-party actions run in this job: keep GITHUB_TOKEN out of
+          # .git/config.
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Only for the type information that some rules need.
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+      # Both Sonar actions are pinned to a commit.
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+        id: auth
+        with:
+          # Hand the token to the scan step alone, not to the whole job.
+          export-env: false
+      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
 
   commitlint:
     name: commitlint
