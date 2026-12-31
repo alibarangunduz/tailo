@@ -219,7 +219,10 @@ function truncateToWidth(text: string, font: string, size: number, room: number)
   const words = text.split(' ');
   while (words.length > 1) {
     words.pop();
-    const candidate = `${words.join(' ').replace(/[\s,;(]+$/, '')}…`;
+    const kept = words.join(' ');
+    let end = kept.length;
+    while (end > 0 && /[\s,;(]/.test(kept[end - 1])) end -= 1;
+    const candidate = `${kept.slice(0, end)}…`;
     if (textWidth(candidate, font, size) <= room) return candidate;
   }
   return '…';

@@ -684,9 +684,9 @@ Rule: every saving is measured with the eval against quality before it ships.
 
 ## 15. Testing and quality gates
 
-Current state: every PR runs lint (zero warnings), typecheck, 141 Vitest tests
+Current state: every PR runs lint (zero warnings), typecheck, 142 Vitest tests
 (unit, integration, component, offline eval) with coverage thresholds on
-`src/lib` and `src/app/api`, 20 Playwright end-to-end tests against a production
+`src/lib` and `src/app/api`, 21 Playwright end-to-end tests against a production
 build, Stryker mutation testing (score 81%, CI fails below 75%), commitlint and
 a production dependency audit. Git hooks run lint, related tests and typecheck
 on commit, Conventional Commits on the message, and the coverage suite on push.

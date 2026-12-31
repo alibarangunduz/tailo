@@ -100,7 +100,7 @@ export default function TailorPage() {
       .then((cvs: MasterCVSummary[]) => {
         if (!Array.isArray(cvs) || cvs.length === 0) return;
         setSavedCVs(cvs);
-        loadCV(cvs[0].id);
+        void loadCV(cvs[0].id); // handles its own errors
       })
       .catch(() => {
         // ignore: user can still paste or upload a CV
@@ -124,7 +124,7 @@ export default function TailorPage() {
     setSavedContent(content);
     setSavedName(name);
     setCvLoaded(true);
-    refreshCVList();
+    void refreshCVList();
     return data.id;
   };
 
@@ -145,7 +145,7 @@ export default function TailorPage() {
 
   // Switch to a different previously saved CV.
   const handleSelectCV = (id: string) => {
-    loadCV(id);
+    void loadCV(id);
   };
 
   // Clear the form to start a fresh CV from scratch.
@@ -165,7 +165,7 @@ export default function TailorPage() {
     await fetch(`/api/master-cv/${id}`, { method: 'DELETE' });
     const cvs = await refreshCVList();
     if (cvs.length > 0) {
-      loadCV(cvs[0].id);
+      void loadCV(cvs[0].id);
     } else {
       handleNewCV();
     }
@@ -178,7 +178,7 @@ export default function TailorPage() {
     setParseError(false);
     setSavableDetails([]);
     pendingDetailsRef.current = [];
-    complete('', {
+    void complete('', {
       body: { masterCVId: id, jobDescription, company, jobTitle },
     });
   };
@@ -192,7 +192,7 @@ export default function TailorPage() {
     setParseError(false);
     setSavableDetails([]);
     pendingDetailsRef.current = details;
-    complete('', {
+    void complete('', {
       body: {
         masterCVId: id,
         jobDescription,

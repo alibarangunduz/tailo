@@ -14,7 +14,8 @@ function SignInButton() {
     <button
       onClick={() => {
         setLoading(true);
-        signIn('google', { callbackUrl });
+        // On success the browser leaves this page, so only a failure resets it.
+        signIn('google', { callbackUrl }).catch(() => setLoading(false));
       }}
       disabled={loading}
       className="w-full rounded-xl bg-white px-6 py-3 text-sm font-semibold text-gray-900 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"

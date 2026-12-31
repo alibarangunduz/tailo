@@ -23,7 +23,8 @@ export const LIMITS = {
 // Formats a number with comma thousands separators, independent of the server's
 // locale (Node's toLocaleString() would otherwise use the host locale, e.g.
 // rendering 30000 as "30.000", which reads like a decimal).
-const fmt = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const numberFormat = new Intl.NumberFormat('en-US');
+const fmt = (n: number) => numberFormat.format(n);
 
 export interface GuardrailFailure {
   ok: false;
