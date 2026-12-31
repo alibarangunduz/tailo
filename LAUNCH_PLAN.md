@@ -684,9 +684,9 @@ Rule: every saving is measured with the eval against quality before it ships.
 
 ## 15. Testing and quality gates
 
-Current state: every PR runs lint (zero warnings), typecheck, 136 Vitest tests
+Current state: every PR runs lint (zero warnings), typecheck, 141 Vitest tests
 (unit, integration, component, offline eval) with coverage thresholds on
-`src/lib` and `src/app/api`, 14 Playwright end-to-end tests against a production
+`src/lib` and `src/app/api`, 20 Playwright end-to-end tests against a production
 build, Stryker mutation testing (score 81%, CI fails below 75%), commitlint and
 a production dependency audit. Git hooks run lint, related tests and typecheck
 on commit, Conventional Commits on the message, and the coverage suite on push.
@@ -695,9 +695,10 @@ Branch protection requires `check`.
 - [x] **End-to-end harness** (Playwright): production build, throwaway Postgres,
   fake Anthropic API, sessions seeded in the database (no test-only app code).
   Covers sign-in redirects and 401s, paste and tailor, history, one-page PDF
-  export with extractable text, settings, and cross-user isolation
-- [ ] **End-to-end tests** for the rest of the paid flow, on staging too: upload
-  a PDF, fill the gap, edit, buy credits in test mode, delete the account
+  export with extractable text, settings, cross-user isolation, PDF upload, and
+  saving and switching master CVs
+- [ ] **End-to-end tests** for the rest of the paid flow, on staging too:
+  fill the gap, edit, buy credits in test mode, delete the account
 - [ ] Make `e2e`, `mutation`, `commitlint` and `audit` required checks in branch
   protection once they have been green on `main`
 - [ ] Tests for every new piece in this plan: credit race (parallel requests),

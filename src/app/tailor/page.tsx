@@ -20,9 +20,10 @@ export default function TailorPage() {
   const [parseError, setParseError] = useState(false);
   const [cvName, setCvName] = useState('My CV');
   const [cvLoaded, setCvLoaded] = useState(false);
-  // The CV text as last saved, so unsaved edits can be detected. Tailoring
-  // only runs on a saved CV.
+  // The CV text and name as last saved, so unsaved edits can be detected.
+  // Tailoring only runs on a saved CV.
   const [savedContent, setSavedContent] = useState<string | null>(null);
+  const [savedName, setSavedName] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedCVs, setSavedCVs] = useState<MasterCVSummary[]>([]);
   // Details from the last "fill the gap" regenerate, offered for saving into
@@ -67,6 +68,8 @@ export default function TailorPage() {
         setSavedContent(cv.content);
         setMasterCVId(cv.id);
         setCvName(cv.name);
+        setSavedName(cv.name);
+        setSaveError(null);
         setCvLoaded(true);
       }
     } catch {
@@ -111,20 +114,30 @@ export default function TailorPage() {
       method: masterCVId ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(masterCVId ? { id: masterCVId, name, content } : { name, content }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.id) {
+    }).catch(() => null); // network failure: reported like a rejected save
+    const data = (await res?.json().catch(() => null)) ?? {};
+    if (!res?.ok || !data.id) {
       setSaveError(data.error ?? 'Could not save your master CV.');
       return null;
     }
     setMasterCVId(data.id);
     setSavedContent(content);
+    setSavedName(name);
     setCvLoaded(true);
     refreshCVList();
     return data.id;
   };
 
-  const needsSave = !masterCVId || masterCV !== savedContent;
+  const needsSave = !masterCVId || masterCV !== savedContent || cvName !== savedName;
+
+  // Called before the CV in the form is replaced. A blank new CV has nothing
+  // to lose, so it never asks.
+  const confirmDiscard = (): boolean => {
+    const hasUnsavedWork = needsSave && (masterCVId !== null || masterCV.trim() !== '');
+    return (
+      !hasUnsavedWork || window.confirm('Your changes to this CV are not saved. Discard them?')
+    );
+  };
 
   // Tailoring runs on the saved CV, so new text or unsaved edits are saved first.
   const ensureSaved = async (): Promise<string | null> =>
@@ -141,6 +154,8 @@ export default function TailorPage() {
     setCvName('My CV');
     setMasterCVId(null);
     setSavedContent(null);
+    setSavedName(null);
+    setSaveError(null);
     setCvLoaded(false);
   };
 
@@ -259,6 +274,7 @@ export default function TailorPage() {
                 selectedId={masterCVId}
                 onSelectCV={handleSelectCV}
                 onNewCV={handleNewCV}
+                confirmDiscard={confirmDiscard}
                 onDeleteCV={handleDeleteCV}
               />
             </div>
