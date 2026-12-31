@@ -4,6 +4,13 @@ All notable changes to Tailo. Versions follow [SemVer](https://semver.org/) and
 commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/);
 see "Commit messages and versioning" in AGENTS.md.
 
+## [0.3.3] - 2026-12-31
+
+### Fixed
+
+- Sign-in: when the request to start Google sign-in fails, the button can be
+  used again instead of staying on "Redirecting...".
+
 ## [0.3.2] - 2026-12-31
 
 ### Fixed

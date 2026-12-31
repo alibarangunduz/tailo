@@ -36,4 +36,13 @@ test.describe('signed out', () => {
     await page.goto('/tailor');
     await expect(page).toHaveURL(/\/signin/);
   });
+
+  test('a failed sign-in request can be retried', async ({ page }) => {
+    await page.goto('/signin');
+    await page.route('**/api/auth/signin/google**', (route) => route.abort());
+    const failed = page.waitForEvent('requestfailed');
+    await page.getByRole('button', { name: 'Continue with Google' }).click();
+    await failed;
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+  });
 });

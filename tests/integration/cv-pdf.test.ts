@@ -98,6 +98,16 @@ describe('fitCvPdf', () => {
     expect(fit.truncatedHeaders[0]).toMatch(/^Senior Software Engineer, Northwind/);
   });
 
+  it('drops punctuation left before the ellipsis of a shortened company', async () => {
+    const r = sampleResult();
+    r.tailoredCV.experience[0].company = Array(12).fill('Northwind,').join(' ');
+    const fit = await fitCvPdf(r, header);
+    expect(fit.truncatedHeaders).toHaveLength(1);
+    const text = await pdfText(fit.blob);
+    expect(text).toMatch(/Northwind, Northwind…/);
+    expect(text).not.toMatch(/[\s,;(]…/);
+  });
+
   it('transliterates Turkish letters the built-in fonts cannot draw', async () => {
     const r = sampleResult();
     r.tailoredCV.experience[0].location = 'İstanbul';
