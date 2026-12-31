@@ -20,7 +20,20 @@ export async function POST(req: Request) {
   }
 
   const buffer = Buffer.from(await file!.arrayBuffer());
-  const content = await parsePDF(buffer);
+  let content: string;
+  try {
+    content = await parsePDF(buffer);
+  } catch {
+    // Corrupt, password-protected or not really a PDF. The parser's error is not
+    // logged: it can carry details of the user's document.
+    return Response.json(
+      {
+        error:
+          'We could not read this PDF. It may be damaged or password-protected. Export it again, or paste the text instead.',
+      },
+      { status: 422 },
+    );
+  }
 
   // A PDF that extracts to more text than we accept for a master CV is rejected
   // here rather than silently truncated downstream.

@@ -9,12 +9,15 @@ interface CVUploadProps {
   onChange: (text: string) => void;
   name: string;
   onNameChange: (name: string) => void;
-  onSave: (name: string, content: string) => Promise<unknown>;
+  // Resolves to the saved CV's id, or null when the save failed.
+  onSave: (name: string, content: string) => Promise<string | null>;
   isSaved: boolean;
   savedCVs: MasterCVSummary[];
   selectedId: string | null;
   onSelectCV: (id: string) => void;
   onNewCV: () => void;
+  // Asks before unsaved edits are replaced. False means keep them.
+  confirmDiscard: () => boolean;
   onDeleteCV: (id: string) => Promise<void>;
 }
 
@@ -29,6 +32,7 @@ export function CVUpload({
   selectedId,
   onSelectCV,
   onNewCV,
+  confirmDiscard,
   onDeleteCV,
 }: CVUploadProps) {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -52,32 +56,44 @@ export function CVUpload({
       e.target.value = '';
       return;
     }
-    setUploading(true);
-    const form = new FormData();
-    form.append('file', file);
-    const res = await fetch('/api/master-cv/upload', {
-      method: 'POST',
-      body: form,
-    });
-    const data = await res.json();
-    if (res.ok && data.content) {
-      // An uploaded PDF is a brand new CV: reset any saved selection and
-      // name it after the file (minus the .pdf extension).
-      onNewCV();
-      onChange(data.content);
-      onNameChange(file.name.replace(/\.pdf$/i, ''));
-    } else {
-      setUploadError(data.error || 'Upload failed.');
+    // The upload replaces the text below, so ask before dropping unsaved edits.
+    if (!confirmDiscard()) {
+      e.target.value = '';
+      return;
     }
-    setUploading(false);
-    e.target.value = ''; // allow re-uploading the same file
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const res = await fetch('/api/master-cv/upload', {
+        method: 'POST',
+        body: form,
+      });
+      const data = await res.json();
+      if (res.ok && data.content) {
+        // An uploaded PDF is a brand new CV: reset any saved selection and
+        // name it after the file (minus the .pdf extension).
+        onNewCV();
+        onChange(data.content);
+        onNameChange(file.name.replace(/\.pdf$/i, ''));
+      } else {
+        setUploadError(data.error || 'Upload failed.');
+      }
+    } catch {
+      // Network failure, or a response that is not JSON.
+      setUploadError('Upload failed. Please try again.');
+    } finally {
+      setUploading(false);
+      e.target.value = ''; // allow re-uploading the same file
+    }
   };
 
   const handleSave = async () => {
     if (!value.trim()) return;
     setSaving(true);
-    await onSave(name, value);
+    const savedId = await onSave(name, value);
     setSaving(false);
+    if (!savedId) return; // the page shows the error
     setJustSaved(true);
     setTimeout(() => setJustSaved(false), 2000);
   };
@@ -86,6 +102,8 @@ export function CVUpload({
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const id = e.target.value;
+    // The select is controlled, so declining leaves the current CV selected.
+    if (!confirmDiscard()) return;
     if (id) {
       onSelectCV(id);
     } else {

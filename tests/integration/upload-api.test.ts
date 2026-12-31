@@ -39,6 +39,21 @@ describe('POST /api/master-cv/upload', () => {
     expect(content).toContain('Ledgerlite');
   });
 
+  it('keeps the line breaks of the PDF', async () => {
+    const res = await upload(new File([pdfBytes], 'cv.pdf', { type: 'application/pdf' }));
+    const lines: string[] = (await res.json()).content.split('\n');
+    expect(lines).toContain('Experience');
+    expect(lines).toContain('Education');
+    expect(lines.some((l) => l.includes('Built a TypeScript SDK'))).toBe(true);
+    expect(lines.some((l) => l.includes('TypeScript SDK') && l.includes('Mentored'))).toBe(false);
+  });
+
+  it('rejects a corrupt PDF with 422 and a readable message', async () => {
+    const res = await upload(new File(['not a pdf'], 'bad.pdf', { type: 'application/pdf' }));
+    expect(res.status).toBe(422);
+    expect((await res.json()).error).toContain('could not read this PDF');
+  });
+
   it('rejects a missing file with 400', async () => {
     expect((await upload(null)).status).toBe(400);
   });

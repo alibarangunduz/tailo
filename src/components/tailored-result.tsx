@@ -51,6 +51,8 @@ export function TailoredResult({
     setCv(result.tailoredCV);
     setEditing(false);
   }
+  // The model output is not schema-checked yet, so the field can be missing.
+  const projects = cv.projects ?? [];
   const edited = cv !== result.tailoredCV;
 
   useEffect(() => {
@@ -75,6 +77,15 @@ export function TailoredResult({
       `${e.title} | ${e.company} | ${e.location} | ${e.dates}`,
       ...e.subsections.flatMap((sub) => [sub.heading, ...sub.bullets.map((b) => `  - ${b}`)]),
     ]),
+    ...(projects.length > 0
+      ? [
+          '',
+          'PROJECTS',
+          ...projects.map(
+            (p) => `${p.name}${p.technologies ? ` (${p.technologies})` : ''}: ${p.description}`,
+          ),
+        ]
+      : []),
     '',
     'EDUCATION',
     cv.education,
@@ -225,6 +236,27 @@ export function TailoredResult({
                           </ul>
                         </div>
                       ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {projects.length > 0 && (
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Projects
+                </h3>
+                <div className="space-y-2">
+                  {projects.map((p, i) => (
+                    <div key={i}>
+                      <p>
+                        <span className="font-semibold text-white">{p.name}</span>
+                        {p.technologies && (
+                          <span className="text-gray-500"> ({p.technologies})</span>
+                        )}
+                      </p>
+                      <p>{p.description}</p>
                     </div>
                   ))}
                 </div>

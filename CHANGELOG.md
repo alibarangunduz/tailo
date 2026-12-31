@@ -4,6 +4,21 @@ All notable changes to Tailo. Versions follow [SemVer](https://semver.org/) and
 commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/);
 see "Commit messages and versioning" in AGENTS.md.
 
+## [0.3.2] - 2026-12-31
+
+### Fixed
+
+- PDF upload: a damaged or password-protected PDF now shows a clear error (422)
+  instead of a server error that left the button stuck on "Parsing...". A lost
+  connection no longer freezes the upload either.
+- PDF upload: the extracted text keeps its line breaks instead of becoming one
+  long paragraph.
+- Tailored result: projects are shown on screen and included in "Copy text",
+  not only in the exported PDF.
+- A failed master CV save no longer says "Saved!".
+- A changed CV name is saved when tailoring, and Tailo asks before unsaved
+  changes are discarded by switching CVs, starting a new one or uploading a PDF.
+
 ## [0.3.1] - 2026-12-19
 
 ### Fixed
